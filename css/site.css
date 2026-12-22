@@ -103,6 +103,9 @@ th, td { text-align: left; padding: var(--space-sm) var(--space-md) var(--space-
 thead th { color: var(--color-muted); font-weight: 400; font-size: var(--text-sm); }
 tbody th { font-weight: 600; }
 td { color: var(--color-ink-2); }
+.try { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-lg); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 600; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.try:hover { background: var(--color-focus); }
+.try:active { transform: scale(0.97); }
 .note { margin-top: var(--space-lg); color: var(--color-muted); max-width: 70ch; }
 
 /* install */

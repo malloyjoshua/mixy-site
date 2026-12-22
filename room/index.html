@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Try the Mixy room view</title>
+<meta name="description" content="A 3D view of where a room sounds boomy, harsh, loud or echoey. Click a problem, hear that seat, sit in it.">
+<meta property="og:title" content="Try the Mixy room view"><meta property="og:image" content="https://malloyjoshua.github.io/mixy-site/assets/room.jpg">
+<link rel="icon" type="image/png" href="../assets/mixy-icon.png">
+<style>
+:root{color-scheme:dark;--chip:#15161b;--line:#373a43;--text:#f3f4f6;--dim:#b3b6c0;--accent:#59c7fa;--cream:#f1e4c4;--ink:#17171c;--warn:#ffb13d;--shade:0 6px 22px #000a;font:13px/1.4 -apple-system,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{height:100%;overflow:hidden}body{margin:0;background:#0b0c10;color:var(--text);height:100dvh;overflow:hidden;position:relative;user-select:none;-webkit-user-select:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}#gl.drag{cursor:grabbing}#gl.hit{cursor:pointer}
+button,input{font:inherit;color:inherit}p{margin:0}.dim{color:var(--dim)}
+button{background:#262931;border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:550;transition:transform .1s ease-out,background .15s}
+button:hover{background:#343842}button:active{transform:scale(.96)}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:#17394a;border-color:var(--accent);color:#9bdfff}button.go{background:var(--accent);border-color:var(--accent);color:#07202c;font-weight:650}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.icon{width:22px;height:22px;display:block;flex:none}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shade)}
+.round{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--chip)}
+input[type=range]{appearance:none;-webkit-appearance:none;background:none;height:28px;margin:0;width:100%;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:#5b5f6b}input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:#5b5f6b}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7.5px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #000a}input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff}
+
+#top{position:absolute;top:14px;right:14px;display:flex;gap:8px;z-index:6}#tourgo{display:flex;gap:7px;align-items:center;height:44px;border-radius:22px;padding:0 16px 0 12px;background:var(--chip);box-shadow:var(--shade)}#tourgo .icon{width:18px;height:18px}
+#guess{position:absolute;top:14px;left:14px;z-index:6;background:var(--chip);border-radius:22px;height:32px;padding:0 13px;font-size:12px;color:var(--dim)}
+#leave{position:absolute;top:14px;left:50%;translate:-50% 0;z-index:6;display:flex;gap:7px;align-items:center;height:44px;border-radius:22px;padding:0 18px 0 12px;background:var(--cream);color:var(--ink);border-color:var(--cream);box-shadow:var(--shade)}
+
+#bar{position:absolute;left:50%;bottom:14px;translate:-50% 0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;transition:left .35s cubic-bezier(.2,.8,.2,1)}
+#views{display:flex;gap:2px;padding:5px;border-radius:18px}#views button{width:78px;height:56px;padding:6px 0 5px;border:0;background:none;border-radius:13px;display:grid;justify-items:center;gap:2px;font-size:12px}#views button:hover{background:#262931}#views button[aria-pressed=true]{background:#17394a}
+#key{display:flex;align-items:center;gap:9px;padding:4px 12px;border-radius:12px;font-size:12px;color:var(--text)}#ramp{width:150px;height:7px;border-radius:4px}
+#dock{display:flex;gap:12px;align-items:center;padding:6px 14px 6px 8px;border-radius:16px;min-height:48px}#dock button{white-space:nowrap;height:36px;padding:0 11px 0 8px;display:flex;gap:6px;align-items:center;font-size:12px}#dock .icon{width:19px;height:19px}#dock output{font-variant-numeric:tabular-nums;min-width:54px;text-align:right;font-weight:600}#dock input{width:170px}#dock .round{padding:0;display:grid;border-radius:50%;width:38px;height:38px}
+
+#place{position:absolute;left:14px;bottom:14px;z-index:5;padding:6px;width:196px}#plan{display:block;width:100%;height:178px;cursor:crosshair;border-radius:9px}#cams{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:5px}#cams button{height:36px;padding:0;display:grid;place-items:center;border:0;background:none;border-radius:9px}#cams button:hover,#cams button[aria-pressed=true]{background:#262931}
+#cams button{position:relative}#cams button::after{content:attr(aria-label);position:absolute;bottom:calc(100% + 9px);left:50%;translate:-50% 0;background:var(--chip);border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:12px;opacity:0;pointer-events:none;white-space:nowrap}#cams button:hover::after,#cams button:focus-visible::after{opacity:1}
+
+#pins{position:absolute;left:0;top:0;z-index:2}.pin{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;height:34px;padding:0 6px 0 8px;border-radius:17px;background:var(--chip);border:1.5px solid var(--warn);color:#fff;font-weight:650;white-space:nowrap;box-shadow:var(--shade);will-change:transform;transition:none}
+.pin:active{transform:none}.pin .icon{color:var(--warn);width:19px;height:19px}.pin i{font:600 11px/20px system-ui;min-width:20px;padding:0 5px;border-radius:10px;background:var(--warn);color:#1b1306;text-align:center;font-variant-numeric:tabular-nums}
+.pin::after{content:"";position:absolute;left:var(--sx,50%);top:100%;width:2px;height:var(--stem,12px);margin-left:-1px;background:linear-gradient(var(--warn),#fff)}
+.pin.big{height:40px;border-radius:20px;font-size:15px;padding:0 8px 0 10px}.pin.big .icon{width:22px;height:22px}.pin.small{height:30px;font-size:12px}.pin.cool{--warn:#7db2ff}.pin.first{border-width:2px}
+@media(prefers-reduced-motion:no-preference){.pin.first::before{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid var(--warn);animation:pulse 2.4s ease-out infinite;pointer-events:none}@keyframes pulse{0%{transform:scale(1);opacity:.8}70%,100%{transform:scale(1.22,1.5);opacity:0}}}
+.tag{position:absolute;left:0;top:0;z-index:3;font-size:12px;font-weight:600;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:3px 9px;white-space:nowrap;pointer-events:none;will-change:transform}
+#mixy{position:absolute;left:0;top:0;pointer-events:none;z-index:2;width:58px;height:58px}#mixy svg{width:58px;height:58px;filter:drop-shadow(0 4px 8px #000a)}
+#say{position:absolute;left:0;top:0;z-index:2;pointer-events:none;background:var(--cream);color:var(--ink);border-radius:12px;padding:5px 11px;font-weight:620;white-space:nowrap;box-shadow:var(--shade)}
+#talk{position:absolute;left:0;top:0;width:74px;height:74px;padding:3px;border-radius:50%;background:#0f1014e0;border:0;z-index:3;cursor:grab;touch-action:none;transition:none}#talk:active{transform:none}#talk svg{width:100%;height:100%;display:block;pointer-events:none}
+
+#card{position:absolute;right:14px;bottom:14px;width:290px;z-index:7;padding:14px;border-radius:20px;max-height:calc(100dvh - 84px);overflow-y:auto;animation:rise .32s cubic-bezier(.2,.9,.3,1)}@keyframes rise{from{transform:translateY(24px);opacity:0}}
+#card header{display:flex;align-items:center;gap:10px}#vicon .icon{width:30px;height:30px;color:var(--warn)}.fine #vicon .icon{color:#52d97a}.cool #vicon .icon{color:#7db2ff}#card h1{font-size:21px;letter-spacing:-.02em;line-height:1.1;margin:0}#card header p{font-size:12px}#card header button{margin-left:auto;width:32px;height:32px;border:0;background:none;padding:5px;border-radius:50%}
+#tone{position:relative;margin:12px 0 2px}#curve{display:block;width:100%;height:74px}#ends{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:11.5px}#ends span{display:flex;align-items:center;gap:6px}#ends span::before{content:"";width:16px;height:1.5px;background:#9a9eaa}#ends .icon{width:17px;height:17px}
+#acts{display:flex;justify-content:space-around;margin:8px 0 12px}#acts button{background:none;border:0;padding:0;display:grid;justify-items:center;gap:5px;font-size:12px;width:76px}#acts span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#262931;border:1px solid var(--line);box-shadow:0 0 0 calc(var(--l,0)*11px) #59c7fa55}#acts b,#acts i{font-weight:inherit;font-style:normal;white-space:nowrap}#acts .hear span{color:var(--accent);border:1.5px solid #59c7fa88}#acts:not(.on) #here span,#acts:not(.on) #here[hidden]+#there span,#acts .hear[aria-pressed=true] span{background:var(--accent);border-color:var(--accent);color:#07202c}#acts button[aria-pressed=true]{color:#9bdfff}#acts .hear[aria-pressed=true]{font-weight:650}#acts button[aria-pressed=true] span{outline:2px solid #fff;outline-offset:2px}
+#hint{font-size:14px;line-height:1.35;font-weight:520}#more{margin-top:10px;border:0;background:none;padding:4px 0;display:flex;gap:4px;align-items:center;color:var(--dim)}#more .icon{width:15px;height:15px;transition:transform .2s}#more[aria-expanded=true] .icon{transform:rotate(90deg)}
+#why p{margin:6px 0}#why ol{margin:6px 0;padding:0;list-style:none}#why li{display:flex;justify-content:space-between;padding:2px 0}#why li span:last-child,#nums{font-variant-numeric:tabular-nums}#nums{display:grid;grid-template-columns:repeat(8,1fr);text-align:center;margin:8px 0;font-weight:600}#nums small{display:block;color:var(--dim);font-weight:400;font-size:10.5px}
+.link{background:none;border:0;padding:3px 0;color:var(--accent);text-decoration:underline;font-weight:450}.link:hover{background:none}
+
+#drawer{position:absolute;right:0;top:0;bottom:0;width:340px;max-width:100%;z-index:9;background:var(--chip);border-left:1px solid var(--line);box-shadow:-12px 0 40px #0008;overflow-y:auto;padding:14px 18px 30px;transition:translate .34s cubic-bezier(.2,.85,.25,1),visibility .34s}#drawer[inert]{translate:105% 0;visibility:hidden}
+#drawer header{display:flex;justify-content:space-between;align-items:start;gap:10px;position:sticky;top:-14px;background:var(--chip);padding:14px 0 10px;margin-top:-14px;z-index:1}#drawer header b{font-size:18px;letter-spacing:-.02em;display:block}#drawer header button{width:36px;height:36px;border:0;background:none;padding:7px;border-radius:50%}
+summary{cursor:pointer;font-weight:620;font-size:14px;padding:12px 0;border-top:1px solid var(--line)}h2{font-size:12px;font-weight:600;color:var(--dim);margin:14px 0 6px}ul{margin:0 0 10px;padding-left:17px;color:var(--dim)}li{margin:4px 0}ul b{color:var(--text)}
+label.s{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin:5px 0}label.s output{font-variant-numeric:tabular-nums}label.s span{color:var(--dim)}label.s input{grid-column:1/-1}
+.spk{border-top:1px solid #2a2d35;padding:9px 0 3px}.spk .name{display:flex;gap:8px;align-items:center;font-weight:600}.spk input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#tour{position:absolute;top:70px;left:50%;translate:-50% 0;z-index:8;width:min(440px,calc(100% - 24px));display:flex;gap:10px;align-items:center;background:var(--cream);color:var(--ink);border-radius:20px;padding:10px 12px 10px 8px;box-shadow:0 12px 40px #000b}#guide{width:62px;height:62px;flex:none}#ttext{font-size:16px;line-height:1.3;font-weight:600;letter-spacing:-.01em}#tour .row{margin-top:8px;justify-content:space-between;flex-wrap:nowrap}#tour small{color:#5d553f}#tour button{background:var(--ink);color:#fff;border-color:var(--ink);padding:5px 13px}#tour button.quiet{background:none;color:var(--ink);border-color:#17171c66}
+#sorry{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:17px;padding:30px;z-index:20;background:#0b0c10}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.in-app #mixy,.in-app #say,.in-app #guide{display:none}.in-app #tour{padding-left:16px}.asleep *,.asleep *::before{animation-play-state:paused!important}
+@media(min-width:901px){.open #bar{left:calc((100% - 340px)/2)}.open #card{right:354px}}
+@media(max-width:1100px){.carded #bar{left:calc((100% - 300px)/2)}.carded #place{display:none}}
+@media(max-width:820px) and (min-height:500px){.carded #bar{left:50%}#place{width:124px;bottom:128px;left:10px;padding:4px}#plan{height:112px}#cams button{height:34px}#cams .icon{width:19px;height:19px}#cams{grid-template-columns:repeat(2,1fr)}
+ #bar{bottom:max(10px,env(safe-area-inset-bottom));width:calc(100% - 20px)}#views{width:100%}#views button{flex:1;width:auto}#place.docked{bottom:190px}#dock .row{flex-wrap:nowrap}#dock input{width:100%;min-width:60px}#dock{gap:8px;padding-right:10px}#dock output{min-width:44px}.carded #dock,.carded #key{display:none}#dock{max-width:100%}#dock button{padding:0 9px}#dock.mics span{display:none}
+ #card header{touch-action:none}#card header::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#5b5f6b}
+ #card{right:10px;left:10px;width:auto;bottom:88px;max-height:56dvh;padding:12px 14px}#curve{height:58px}
+ #drawer{top:auto;left:0;width:auto;height:60dvh;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0}#drawer[inert]{translate:0 105%}#tour{top:66px}#ttext{font-size:15px}#guide{width:50px;height:50px}#leave{top:66px}}
+@media(max-height:500px){#views button{width:62px;height:46px;font-size:11px}#views .icon{width:19px;height:19px}#bar{bottom:8px;gap:5px}#place{width:112px;bottom:8px;left:8px;padding:4px}#plan{height:98px}#cams{grid-template-columns:repeat(2,1fr)}#cams button{height:32px}#card{bottom:8px;right:8px;width:270px;max-height:calc(100dvh - 70px);padding:10px 12px}#curve{height:50px}#dock{min-height:40px;padding:2px 12px 2px 6px}#dock input{width:120px}#dock.mics span{display:none}#top,#guess{top:8px}#leave{top:8px}#tour{top:8px;width:min(400px,calc(100% - 330px));padding:6px 10px 6px 6px}#guide{width:44px;height:44px}#ttext{font-size:14px}.touring #guess{display:none}.carded #tour{left:calc((100% - 280px)/2);width:min(400px,calc(100% - 300px))}}.touring #top,.touring #leave{display:none}
+/* Inside the Mac app Mixy talks over the bottom-right corner, 420 x 262 at most, so cards and buttons keep out of it. */
+html.in-app{--mx:420px;--my:262px}
+html.in-app #card{top:66px;bottom:auto;max-height:calc(100dvh - 70px - var(--my))}
+html.in-app #drawer{bottom:var(--my);border-bottom:1px solid var(--line);border-radius:0 0 0 20px}
+html.in-app #bar{left:min(50%,calc(100% - var(--mx) - 204px))}
+html.in-app .carded #tour{left:calc((100% - 304px)/2)}
+@media(max-width:1300px){html.in-app #views button{width:72px}html.in-app #dock input{width:110px}}
+#home{position:absolute;top:14px;left:14px;z-index:6;height:32px;padding:0 12px 0 8px;border-radius:22px;background:var(--chip);border:1px solid var(--line);color:var(--text);font-size:12px;font-weight:600;text-decoration:none;display:flex;gap:6px;align-items:center}#home img{width:20px;height:20px}#home:hover{background:#343842}#guess{left:98px}@media(max-width:560px){#guess{left:14px;top:54px}}
+</style></head><body>
+<canvas id="gl" tabindex="0" aria-label="3D view of the room. Arrow keys look around, plus and minus zoom. Problem areas are buttons after this."></canvas>
+<div id="pins"></div><div id="tags"></div>
+<div id="mixy" aria-hidden="true"><svg id="mic" viewBox="24 14 192 190"></svg></div><div id="say" role="status"></div>
+<button id="talk" hidden><svg id="meter"></svg></button>
+<a id="home" href="../#room" aria-label="Back to the Mixy website"><img src="../assets/mixy-icon.png" alt="">Mixy</a><button id="guess">Prediction</button><button id="leave" hidden></button>
+<div id="top"><button id="tourgo"></button><button id="gear" class="round" aria-label="Settings" title="Settings" aria-expanded="false"></button></div>
+<div id="place" class="chip"><div id="cams" role="group" aria-label="Camera"></div><canvas id="plan" role="img" aria-label="Floor plan. Click it to go there."></canvas></div>
+<div id="bar"><div id="dock" class="chip" hidden></div><div id="views" class="chip" role="group" aria-label="What to look at"></div><div id="key" class="chip"><span id="lo"></span><div id="ramp"></div><span id="hi"></span></div></div>
+<section id="card" class="chip" aria-label="This spot" hidden>
+  <header><span id="vicon"></span><div><h1 id="verdict"></h1><p id="where" class="dim"></p></div><button id="shut" aria-label="Close"></button></header>
+  <div id="sound"><div id="tone"><svg id="curve" role="img"></svg></div><div id="ends"></div>
+  <div id="acts"><button id="here" class="hear"><span></span><b>Here<i></i></b></button><button id="there" class="hear"><span></span><b>Desk<i></i></b></button><button id="sit"><span></span><em style="font-style:normal"></em></button></div></div>
+  <p id="hint"></p><button id="more" aria-expanded="false" aria-controls="why"></button><div id="why" hidden></div>
+</section>
+<div id="tour" hidden role="region" aria-label="Tour"><svg id="guide" viewBox="24 14 192 190" aria-hidden="true"></svg><div style="flex:1"><p id="ttext" aria-live="polite"></p><div class="row"><small id="tcount"></small><span class="row"><button id="tclose" class="quiet">Close</button><button id="tback" class="quiet">Back</button><button id="tnext">Next</button></span></div></div></div>
+<aside id="drawer" aria-label="Settings" inert>
+  <header><div><b id="big"></b><span id="bigsub" class="dim"></span></div><button id="dclose" aria-label="Close settings"></button></header>
+  <details open><summary>What if…</summary><div id="idea"></div><div class="row" style="margin:8px 0"><button id="line">Line up the timing</button><button id="zero">All delays to 0</button></div><div id="spk"></div><div id="subs"></div><div id="voice"></div></details>
+  <details><summary>Room size and placement</summary><div id="room"></div></details>
+  <details><summary>Sound to listen with</summary><p class="dim" id="recname" style="margin-bottom:8px"></p><button id="rec">Use my own recording</button><input type="file" id="file" accept="audio/*" hidden></details>
+  <details id="unsure"><summary>What’s a guess</summary><ul>
+    <li><b>This is a prediction</b>, not a measurement.</li>
+    <li><b>Sizes are scaled from phone clips</b>, taking the LED wall as 7 × 3 m. A tape measure would settle this.</li>
+    <li><b>The overhangs</b>: how low they hang, and how many rows sit under them.</li>
+    <li><b>Subs, front fills, underhang fills and delays</b> are placed by guess. The underhang fills are aimed at the seats under the overhangs.</li>
+    <li><b>Speakers are simplified</b>, not d&amp;b’s own data, and every level is a starting guess.</li>
+    <li><b>Reverb is averaged</b>, from a guessed 1.1 seconds. Single echoes off a wall or the ceiling aren’t in here.</li></ul></details>
+  <button id="reset" style="margin-top:14px">Start over</button>
+</aside>
+<script src="sound.js"></script><script src="parts.js"></script><script src="scene.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), phone = () => cv.clientWidth <= 820 && cv.clientHeight >= 500;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const icon = n => n === 'fine' ? '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>' : Parts.icon(n);
+const face = (b, n, t = '') => { b.innerHTML = icon(n); if (t) b.append(el('span', { textContent: t })); return b; };
+
+// ---------- state ----------
+let R, G, S;
+const LIMITS = { width: [24, 50], depth: [18, 45], ceiling: [4.5, 12], hangX: [3, 12], hangTop: [3.5, 11], delayZ: [6, 25], delayY: [3, 10], wingRows: [0, 8], reverb: [.4, 3], subX: [1.5, 9] };
+const fresh = () => { R = { ...ROOM }; G = structuredClone(GROUPS); S = { view: 'rough', band: 'all', low: 63, held: false, mic: 'handheld', target: 80, talker: [0, -2.5], t: 45 }; const d = lineUp(R, buildSources(R)); for (const k in d) G[k].delay = d[k]; };
+/// Saved settings can come from an older version or be damaged: keep only values of the right kind.
+const adopt = (to, from) => { for (const k in to) { const v = from?.[k]; if (typeof v === typeof to[k] && typeof v !== 'object' && (typeof v !== 'number' || isFinite(v))) to[k] = LIMITS[k] ? clamp(v, ...LIMITS[k]) : v; } };
+fresh();
+try { const o = JSON.parse(localStorage.mixyRoom2 || 'null'); if (o) { adopt(R, o.R); for (const k in G) { adopt(G[k], o.G?.[k]); G[k].name = GROUPS[k].name; } adopt(S, { ...o.S, band: undefined }); if ([...BANDS, 'all'].includes(o.S?.band)) S.band = o.S.band; if (o.S?.talker?.length === 2 && o.S.talker.every(isFinite)) S.talker = o.S.talker.map(Number); } } catch { fresh(); }
+if (!['rough', 'loud', 'lows', 'time', 'ring'].includes(S.view)) S.view = 'rough'; if (!MICS[S.mic]) S.mic = 'handheld'; if (!['lr', 'centre', 'row'].includes(R.subs)) R.subs = 'lr'; S.low = clamp(S.low, 30, 125);
+const save = () => { if (tour !== null) return; try { localStorage.mixyRoom2 = JSON.stringify({ R, G, S }); } catch {} };
+let tour = null, walk = null, src, seats, map, picked = null, playing = false, worst = null, idea = null, spots = [], sat = [], opened = false;
+
+const hz = f => f >= 1000 ? f / 1000 + ' kHz' : f + ' Hz', sign = v => { v = Math.round(v); return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); };
+const place = (x, z) => { const sideways = x < -7 ? 'left' : x > 7 ? 'right' : 'centre'; if (z < 0) return Math.abs(x) <= R.stageW / 2 ? 'on stage' : `under the ${x < 0 ? 'left' : 'right'} overhang`;
+  return (z < lastRow(R) / 3 ? 'front' : z < lastRow(R) * 2 / 3 ? 'middle' : 'back') + ' ' + sideways; };
+const NAMES = { 63: 'deep bass', 125: 'bass', 250: 'warmth', 500: 'low mids', 1000: 'mids', 2000: 'presence', 4000: 'bite', 8000: 'sparkle' }, named = f => `${NAMES[f]} (${hz(f)})`, much = v => Math.abs(v) >= 9 ? 'far' : Math.abs(v) >= 5 ? 'clearly' : 'a bit';
+const toneWord = r => r.db > 0 ? (r.f <= 125 ? 'boomy' : r.f <= 500 ? 'muddy' : r.f <= 2000 ? 'honky' : 'harsh') : (r.f <= 125 ? 'thin' : r.f <= 1000 ? 'hollow' : 'dull');
+const SOUNDS = { boomy: 'Kick and bass stand out.', muddy: 'Voices sound thick and boxy.', honky: 'Voices push forward and sound nasal.', harsh: 'Cymbals and S sounds stick out.', thin: 'Kick and bass sound weaker.', hollow: 'Voices sound thin and further back.', dull: 'Words lose some edge.', echo: 'Claps and hard consonants can land twice.', washy: 'Words run together.' };
+/// Only what the tip on the card doesn't say already.
+const wordFor = r => r.kind === 'tone' ? toneWord(r) : r.kind, TIPS = { boomy: 'If people here complain, it’s the level or placement of the speakers, not your mix.', dull: 'Tell whoever looks after the PA.', washy: 'Cutting the lows on voice mics helps too.' }, cap = t => t[0].toUpperCase() + t.slice(1);
+const why = r => r.kind === 'tone' ? `${toneWord(r)}: ${much(r.db)} too ${r.db > 0 ? 'much' : 'little'} ${named(r.f)}, ${Math.abs(r.db).toFixed(0)} dB off most seats` : r.kind === 'washy' ? 'washy: the room’s reverb covers the words' : r.kind === 'echo' ? `echo: speakers ${r.ms.toFixed(0)} ms apart` : `${Math.abs(r.db).toFixed(0)} dB ${r.db > 0 ? 'louder' : 'quieter'} than most seats`;
+
+// ---------- views: scale is 0..1 (or -1..1 for less/more), a word starts at half ----------
+const rampAt = (stops, t) => { let i = 1; while (i < stops.length - 1 && t > stops[i][0]) i++; const a = stops[i - 1], b = stops[i], k = clamp((t - a[0]) / (b[0] - a[0]), 0, 1); return [1, 2, 3].map(j => mix(a[j], b[j], k)); };
+const HOT = [[.35, 1, .78, .25], [.6, 1, .5, .12], [1, .96, .1, .12]], OVER = [[0, 1, .72, .4], [1, 1, .38, .05]], UNDER = [[0, .5, .7, 1], [1, .1, .36, 1]];
+const ease = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const glow = t => [...rampAt(HOT, t), .9 * ease(.44, .58, t)], tint = t => [...rampAt(t > 0 ? OVER : UNDER, Math.abs(t)), .9 * ease(.15, .75, Math.abs(t))];
+/// Under half the scale: no problem, but say so if it is not really the same.
+const nearly = (d, more, less, f = '') => Math.abs(d) < 2 ? null : [`A bit ${d > 0 ? more : less}`, `${sign(d)} dB from your desk${f}.`];
+const half = (v, more, less) => v > .5 ? more : v < -.5 ? less : null;
+const VIEWS = {
+  rough: { tab: 'Rough', icon: 'rough', ends: ['fine', 'rough'], scale: v => v.r.score, word: v => v.r.score > .5 ? wordFor(v.r) : null, fine: ['Good', 'Sounds like most seats.'], unit: v => v.r.score > .5 ? why(v.r) : 'Within 3 dB of most seats' },
+  loud: { tab: 'Loud', icon: 'loud', two: true, ends: ['less', 'more'], scale: v => v.d / 9, word: v => half(v.d / 9, 'louder', 'quieter'), fine: v => nearly(v.d, 'louder', 'quieter') || ['Even', 'About as loud as your desk.'], unit: v => `${sign(v.d)} dB from your desk${S.band === 'all' ? '' : ' at ' + hz(S.band)}` },
+  lows: { tab: 'Bass', icon: 'bass', two: true, ends: ['less', 'more'], scale: v => v.d / 12, word: v => half(v.d / 12, 'more bass', 'less bass'), fine: v => nearly(v.d, 'more bass', 'less bass', ` at ${S.low} Hz`) || ['Even', 'About as much bass as your desk.'], unit: v => `${sign(v.d)} dB from your desk at ${S.low} Hz` },
+  time: { tab: 'Echo', icon: 'echo', ends: ['together', 'late'], scale: v => (v.t.gap - 15) / 30, word: v => v.t.gap > 30 ? 'echo' : null, fine: ['Together', 'Every speaker lands close enough to sound like one.'], unit: v => `speakers ${v.t.gap.toFixed(0)} ms apart` },
+  ring: { tab: 'Feedback', icon: 'ring', ends: ['safe', 'squeals'], scale: v => 1 - v.h.margin / 18, word: v => v.h.margin <= 0 ? 'squeals' : v.h.margin < 6 ? 'risky' : null, fine: ['Safe', 'A mic should be safe here.'], unit: v => v.h.margin <= 0 ? `a ${MICS[S.mic].name.toLowerCase()} mic rings at ${hz(v.h.f)}` : `${v.h.margin.toFixed(0)} dB before a ${MICS[S.mic].name.toLowerCase()} mic rings (${hz(v.h.f)})` },
+};
+const ICON = { louder: 'loud', quieter: 'quiet', 'more bass': 'bass', 'less bass': 'thin', squeals: 'ring', risky: 'ring' }, COOL = ['quieter', 'less bass', 'quiet', 'thin', 'dull', 'hollow'];
+let tone = Array(8).fill(0), desk = {}, typical = null, built = '', heat = null;
+const paint = () => room.setHeat(seated?.seat ? null : heat);          // in a chair you see the real room; the floor plan keeps the colours
+const anyOn = () => Object.values(G).some(g => g.on), topsOn = () => Object.entries(G).some(([k, g]) => g.on && k !== 'subs');
+const heardHere = () => S.view === 'loud' || S.view === 'lows' ? anyOn() : topsOn();
+const onStage = (x, z) => z < 0 && Math.abs(x) <= R.stageW / 2, floorY = (x, z) => onStage(x, z) ? R.stageH : 0;
+/// Bass and feedback mean something anywhere. The rest is only scored where people sit.
+const scored = (x, z) => heardHere() && (S.view === 'lows' || S.view === 'ring' || inSeating(R, x, z));
+const lowOpts = () => ({ width: 1 / 6, n: 3, diffuse: S.held ? 1 : 0 });          // first hit = before the room fills in
+function measure(x, z) {
+  if (S.view === 'ring') return { h: headroom([x, floorY(x, z) + 1.5, z], S.mic, S.target, desk.full, src, G) };
+  const ear = [x, floorY(x, z) + 1.2, z];
+  if (S.view === 'rough') return { r: roughness(profileAt(ear, src, G), typical) };
+  if (S.view === 'time') return { t: timingAt(ear, src, G) };
+  if (S.view === 'lows') return { d: levelAt(ear, S.low, src, G, lowOpts()) - desk.low };
+  return { d: loudness(ear, S.band, src, G) - desk.level };
+}
+function compute(rough = false) {
+  src = buildSources(R); seats = buildSeats(R); S.talker = [clamp(S.talker[0], -R.width / 2 + .5, R.width / 2 - .5), clamp(S.talker[1], -R.stageDepth + .5, R.depth - .5)];
+  desk = { bands: deskLevels(R, src, G), full: deskLevels(R, src, G, { diffuse: 1 }), low: levelAt(deskEar(R), S.low, src, G, lowOpts()), level: loudness(deskEar(R), S.band, src, G) };
+  const heard = seats.map((s, i) => i % (rough ? 13 : S.view === 'rough' ? 1 : 4) ? null : profileAt(s.ear, src, G)); typical = typicalOf(heard.filter(Boolean));
+  const step = rough && (S.view === 'rough' || S.view === 'loud') ? 2.2 : S.view === 'ring' ? 1 : .75, z0 = -R.stageDepth, nx = Math.round(R.width / step) + 1, nz = Math.round((R.depth - z0) / step) + 1, W = R.width / 2;
+  const V = VIEWS[S.view], cells = [], data = new Uint8Array(nx * nz * 4), clear = V.two ? [1, .7, .5, 0] : [1, .7, .2, 0];
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const twin = cells[j * nx + nx - 1 - i]; if (twin) { data.copyWithin(cells.length * 4, (j * nx + nx - 1 - i) * 4, (j * nx + nx - i) * 4); cells.push({ ...twin, x: -twin.x }); continue; }          // the room and its speakers are the same left and right
+    const x = -W + R.width * i / (nx - 1), z = z0 + (R.depth - z0) * j / (nz - 1), h = step / 2, c = { x, z };          // a cell counts if any corner is seating, so edge seats have one
+    if (scored(x, z) || scored(x - h, z - h) || scored(x + h, z - h) || scored(x - h, z + h) || scored(x + h, z + h)) { Object.assign(c, measure(x, z)); c.v = V.scale(c); c.word = V.word(c); c.colour = (V.two ? tint : glow)(c.v); }
+    (c.colour || clear).forEach((v, k) => data[cells.length * 4 + k] = v * 255); cells.push(c);
+  }
+  map = { nx, nz, z0, cells };
+  const key = JSON.stringify([R, Object.values(G).map(g => g.on)]);
+  if (key !== built) { room.build(R, seats, src, G, [...columns(R), ...wingColumns(R)]); built = key; }
+  heat = { data, nx, nz, x0: -W, x1: W, z0, z1: R.depth, stage: S.view === 'lows' || S.view === 'ring' }; paint();
+  /// What each seat's own card would say. Pins, totals and percentages all count these; while a slider moves, the map stands in.
+  sat = !heardHere() || S.view === 'ring' ? [] : seats.map((s, i) => { const m = rough ? map.cells[cellAt(s.x, s.z)] : S.view === 'rough' ? { r: roughness(heard[i], typical) } : measure(s.x, s.z); return { ...m, s, v: Math.abs(rough ? m.v : V.scale(m)), word: rough ? m.word : V.word(m) }; });
+  spots = problems(); summarise(); mark(picked && spotAt(picked.x, picked.z)); touch();
+}
+const cellAt = (x, z) => clamp(Math.round((z - map.z0) / (R.depth - map.z0) * (map.nz - 1)), 0, map.nz - 1) * map.nx + clamp(Math.round((x + R.width / 2) / R.width * (map.nx - 1)), 0, map.nx - 1);
+const colourAt = (x, z) => map.cells[cellAt(x, z)].colour || [0, 0, 0, 0];
+
+/// Problem groups: seats close together with the same word. One that reaches out of the middle block is split at the centre line, then
+/// groups with the same word on the same side join up (front rows with the overhang beside them), farther and farther until five or fewer are left.
+/// Most seats first, each with its worst seat (where a click goes) and a seat where it is bad and in the open (where the pin stands). Four seats or fewer is not an area.
+function problems() {
+  const apart = (a, b) => { let d = Infinity; for (const p of a) for (const q of b) d = Math.min(d, Math.hypot(p.s.x - q.s.x, p.s.z - q.s.z)); return d; }, areas = () => list.filter(g => g.length > 4);
+  let list = [], left = sat.filter(o => o.word);
+  while (left.length) { const g = [left.pop()]; for (const o of g) left = left.filter(q => q.word !== o.word || Math.hypot(q.s.x - o.s.x, q.s.z - o.s.z) > 2.1 || !g.push(q)); list.push(g); }          // 2.1 m: an aisle does not split a group
+  list = list.flatMap(g => g.some(o => Math.abs(o.s.x) > 7) ? [g.filter(o => o.s.x < 0), g.filter(o => o.s.x >= 0)].filter(h => h.length) : [g]);
+  const side = g => g.every(o => o.s.x <= 0) ? -1 : g.every(o => o.s.x >= 0) ? 1 : 0;
+  for (const reach of [5, 10, Infinity]) { for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (list[i][0].word === list[j][0].word && side(list[i]) === side(list[j]) && apart(list[i], list[j]) <= reach) { list[i] = list[i].concat(list.splice(j, 1)[0]); j = i; } if (areas().length <= 5) break; }
+  let out = areas(); const reached = w => sat.filter(o => o.word === w).length;          // still more than five: a word that reaches under 2% of the seats gets no pin, only a mention in the total
+  for (const w of [...new Set(out.map(g => g[0].word))].sort((a, b) => reached(a) - reached(b))) if (out.length > 5 && reached(w) < .02 * seats.length) out = out.filter(g => g[0].word !== w);
+  return out.map(g => { const top = g.reduce((a, o) => o.v > a.v ? o : a), open = g.some(o => !o.s.wing) ? g.filter(o => !o.s.wing) : g, sum = f => open.reduce((a, o) => a + f(o) * o.v ** 3, 0), mx = sum(o => o.s.x) / sum(() => 1), mz = sum(o => o.s.z) / sum(() => 1), off = o => Math.hypot(o.s.x - mx, o.s.z - mz), mid = open.reduce((a, o) => off(o) < off(a) ? o : a).s;
+    return { word: top.word, seats: g.length, x: top.s.x, z: top.s.z, pin: [mid.x, mid.z], v: top.v, where: placeOf(g) }; }).sort((a, b) => b.seats - a.seats);
+}
+/// A place name that holds for every seat of a group.
+function placeOf(g) {
+  const names = new Set(g.map(o => place(o.s.x, o.s.z))); if (names.size === 1) return [...names][0];
+  const parts = ['front', 'middle', 'back', 'overhang'].filter(p => [...names].some(n => n.includes(p))), mid = [...names].some(n => n.includes('centre')), half = g.every(o => o.s.x <= 0) ? 'left' : g.every(o => o.s.x >= 0) ? 'right' : '';
+  return `${parts.join(', ').replace(/, (?=[^,]*$)/, ' and ')}, ${half ? half + (mid ? ' half' : '') : [...names].every(n => n.includes('centre')) ? 'centre' : 'both sides'}`;
+}
+/// Which speaker is behind it, in words.
+function cause(x, z, r) {
+  const ear = [x, floorY(x, z) + 1.2, z], far = g => Math.min(...src.filter(s => s.g === g).map(s => Math.hypot(x - s.p[0], ear[1] - s.p[1], z - s.p[2])));
+  if (r.kind === 'echo') { const h = timingAt(ear, src, G).heard; return `The ${unitName(h[0])} lands first, the ${unitName(h[h.length - 1])} ${r.ms.toFixed(0)} ms later.`; }
+  if (r.kind === 'washy') return `Late reverb is louder here than the speakers and first reflections (clarity ${sign(r.db)} dB).`;
+  const f = r.kind === 'tone' ? r.f : 1000, by = {}; levelAt(ear, f, src, G, { by, diffuse: 0 });
+  if (f < 250) { const alone = 10 * Math.log10(src.reduce((p, s) => p + (G[s.g].on ? 10 ** (levelAt(ear, f, [s], G, { diffuse: 0 }) / 10) : 0), 0)), waves = levelAt(ear, f, src, G, { diffuse: 0 }) - alone, near = G.subs.on ? `The nearest sub is ${far('subs').toFixed(0)} m away.` : '';
+    return r.db < 0 ? waves < -1 ? 'The lows from different speakers partly cancel here.' : near : waves > 1 && !(far('subs') < 5 && G.subs.on) ? 'The lows from different speakers add up here.' : near; }
+  const g = Object.entries(by).sort((a, b) => b[1] - a[1])[0][0]; return `The ${G[g].name.toLowerCase()} give this spot the most${f === 1000 && r.kind !== 'tone' ? ' sound' : ' ' + NAMES[f]}, from ${far(g).toFixed(0)} m away.`;
+}
+/// What the desk doesn't tell you: the band where most seats differ most from what you hear.
+function deskNote(short) {
+  const p = profileAt(deskEar(R), src, G), r = roughness(p, typical);
+  if (r.score > .5) return short ? `Your desk is ${r.kind === 'echo' ? 'getting an echo' : wordFor(r)} itself. Trust it less.` : `Your desk is in a problem spot itself. ${cap(why(r))}. Trust it less for that.`;
+  let i = 0; const d = p.bands.map((v, k) => typical.bands[k] - v + p.all - typical.all); d.forEach((v, k) => { if (Math.abs(v) > Math.abs(d[i])) i = k; });
+  return Math.abs(d[i]) < 1.5 ? 'Your desk hears about what most seats hear.' : `Most seats get ${much(d[i])} ${d[i] > 0 ? 'more' : 'less'} ${short ? NAMES[BANDS[i]] : named(BANDS[i])} than you${short ? '' : ' do'}.`;
+}
+/// How much of a seat's tone problem the desk has as well, dB: then Here and Desk sound more alike than the word suggests.
+function deskShare(r) { const p = profileAt(deskEar(R), src, G), i = BANDS.indexOf(r.f); return Math.sign(r.db) * (p.bands[i] - typical.bands[i] - p.all + typical.all); }
+/// Try each fill a few dB either way on a sparse set of seats, keep whichever leaves the fewest rough ones.
+function findIdea() {
+  const few = seats.filter((_, i) => i % 9 === 0), score = g => { const ps = few.map(s => profileAt(s.ear, src, g)), t = typicalOf(ps); return ps.reduce((a, p) => a + roughness(p, t).score ** 2, 0) / ps.length; };
+  const base = score(G); let best = null;
+  for (const k of ['side', 'under', 'front', 'delay', 'subs']) if (G[k].on) for (const by of [-4, 4]) { const lvl = G[k].level + by; if (lvl < -20 || lvl > 20) continue; const g = structuredClone(G); g[k].level = lvl; const s = score(g); if (s < base * .9 && (!best || s < best.s)) best = { s, k, by }; }
+  return best;
+}
+let ideaTimer;
+function suggest() {
+  clearTimeout(ideaTimer); $('idea').replaceChildren(); if (!opened || !topsOn()) return;
+  ideaTimer = setTimeout(() => { idea = findIdea(); $('idea').replaceChildren(idea ? el('button', { className: 'go', textContent: `Try ${G[idea.k].name.toLowerCase()} ${sign(idea.by)} dB`, onclick: () => { G[idea.k].level += idea.by; refresh(); } }) : el('p', { className: 'dim', textContent: 'No single level change helps much from here.' })); }, 350);
+}
+function summarise() {
+  const V = VIEWS[S.view], at = [...Array(9)].map((_, i) => V.two ? i / 4 - 1 : i / 8), bg = [70, 72, 80];
+  $('ramp').style.background = `linear-gradient(90deg,${at.map(t => { const c = (V.two ? tint : glow)(t); return `rgb(${[0, 1, 2].map(k => mix(bg[k], c[k] * 255, c[3]) | 0)})`; })})`; $('lo').textContent = V.ends[0]; $('hi').textContent = V.ends[1];
+  let say, mood = 'idle', big, sub; const n = spots.length, hit = spots.reduce((a, p) => a + p.seats, 0), stray = sat.filter(o => o.word).length - hit, top = [...spots].sort((a, b) => b.v - a.v)[0], all = sat; worst = top && [top.x, 0, top.z];
+  const far = f => all.reduce((a, c) => f(c) > f(a) ? c : a);
+  if (!heardHere()) { big = anyOn() ? 'Only subs' : 'Silent'; sub = anyOn() ? 'Turn on another speaker for this view.' : 'Every speaker is off.'; say = anyOn() ? 'Only the subs are on.' : 'Nothing is on.'; }
+  else if (S.view === 'ring') { const [x, z] = S.talker, h = measure(x, z).h, d = h.margin; worst = [x, floorY(x, z), z]; mood = d < 6 ? 'worried' : 'idle'; say = d <= 0 ? 'It would squeal here.' : d < 6 ? 'Careful, nearly squealing.' : 'Should be safe here.'; big = d <= 0 ? 'Would squeal' : `${d.toFixed(0)} dB to spare`; sub = `${place(x, z)}, ${hz(h.f)} goes first, from the ${G[h.g].name.toLowerCase()}`; }
+  else { mood = n ? 'worried' : 'idle'; const share = f => Math.round(all.filter(f).length / all.length * 100);
+    const words = { rough: 'Worst seats are here.', time: 'You hear it twice here.', loud: top?.word === 'louder' ? 'Loudest seats are here.' : 'Quietest seats are here.', lows: top?.word === 'more bass' ? 'Most bass is here.' : 'Least bass is here.' };
+    say = n ? words[S.view] : { rough: 'No trouble spots.', time: 'It all lands together.', loud: 'Loudness is pretty even.', lows: 'Bass is pretty even.' }[S.view];
+    big = n ? `${n} problem area${n > 1 ? 's' : ''}` : 'No problem areas'; sub = (n ? `${hit} of ${seats.length} seats` : `${seats.length} seats`) + (stray ? n ? `, plus ${stray} in small patches` : `, only ${stray} in small patches stand out` : '') + ', predicted' + (n > pinCap() && S.view !== 'ring' ? `. ${pinCap()} of the areas have a pin` : '');
+    if (S.view === 'loud') sub += `. ${share(c => Math.abs(c.d) <= 3)}% are within 3 dB of your desk`; if (S.view === 'lows') sub += `. ${(far(c => c.d).d - far(c => -c.d).d).toFixed(0)} dB between most and least at ${S.low} Hz`; }
+  $('big').textContent = big; $('bigsub').textContent = cap(sub); if ($('say').textContent !== say) $('say').textContent = say; drawMixy(mood); drawPins(); talker(); suggest();
+}
+function talker() {
+  const on = S.view === 'ring', [x, z] = S.talker; $('talk').hidden = !on; room.setTalker(on ? [x, floorY(x, z), z] : null); if (!on) return;
+  const m = topsOn() ? measure(x, z).h.margin : 18; Parts.meter($('meter'), m);
+  $('talk').ariaLabel = `Person with the mic, ${place(x, z)}. ${topsOn() ? m <= 0 ? 'It squeals' : m.toFixed(0) + ' dB before it squeals' : anyOn() ? 'Only the subs are on' : 'Nothing is on'}. Drag, or use the arrow keys to move.`;
+}
+const unitName = u => { const n = u.unit.split(' ')[1]; return { main: 'main hang', side: 'side box', under: 'underhang fill', front: 'front fill', delay: 'delay', subs: 'subs' }[u.unit.split(' ')[0]] + (n === 'L' || n === '-1' ? ' (left)' : n === 'R' || n === '1' && u.g === 'subs' ? ' (right)' : u.g === 'delay' ? [' (left)', ' (middle)', ' (right)'][n - 1] : ''); };
+
+// ---------- the picked spot ----------
+const nearSeat = (x, z, d) => { let best = null; for (const s of seats) { const q = Math.hypot(s.x - x, s.z - z); if (q < d) { d = q; best = s; } } return best; };
+const atDesk = (x, z) => Math.abs(x) < 2.6 && Math.abs(z - R.deskZ + .3) < 1.6;
+/// A seat close by if there is one, otherwise that bit of floor. yaw = the way a person there faces.
+function spotAt(x, z) {
+  if (atDesk(x, z)) return { x: 0, z: R.deskZ, yaw: 0, desk: true };
+  const s = nearSeat(x, z, .7); if (s) return { x: s.x, z: s.z, yaw: s.yaw, seat: true };
+  return { x, z, yaw: onStage(x, z) ? 180 : z < 0 ? nearSeat(x, z, 6)?.yaw ?? Math.sign(x) * 90 : 0 };
+}
+const pick = (x, z) => mark(spotAt(x, z)), hearAt = p => [p.x, p.desk ? 1.6 : floorY(p.x, p.z) + 1.2, p.z];
+function mark(p) {
+  if (!p || p.x !== picked?.x || p.z !== picked?.z) { $('why').hidden = true; $('more').ariaExpanded = 'false'; }
+  picked = p; document.body.classList.toggle('carded', !!p); $('card').hidden = !p; if (!p) { hush(); room.setPick(null); drawPins(); touch(); return; }
+  const ear = hearAt(p), heard = timingAt(ear, src, G).heard, top = Math.max(...heard.map(h => h.level));
+  room.setPick(seated && Math.hypot(seated.x - p.x, seated.z - p.z) < .1 ? null : { at: [p.x, floorY(p.x, p.z), p.z], from: heard.map(h => { const boxes = src.filter(s => s.unit === h.unit); return { p: boxes[boxes.length >> 1].p, strength: clamp(1 + (h.level - top) / 12, .15, 1), late: clamp((h.ms - heard[0].ms) / 30, 0, 1) }; }) });
+  if (ears.on) tune(); showCard(ear, heard); drawPins(); touch();
+}
+const HINTS = { boomy: 'Leave your bass alone. It piles up here.', muddy: 'Try less low mids on voices, then listen here.', honky: 'Ease voice mids only if your desk sounds honky too.', harsh: 'Go easy on cymbals and vocal brightness.', thin: 'Don’t add bass. Everyone else would get too much.', hollow: 'Keep the band a little lower under voices.', dull: 'Most likely speaker aim, not your mix.', loud: 'Watch your level. These people get it first.', quiet: 'Turning up makes it too loud elsewhere. A fill would help.', echo: 'A speaker delay may need setting. Tell your PA person.', washy: 'Keep the band lower under talking.', squeals: 'Keep this mic away from here.', risky: 'Ease this mic down before walking here.' };
+const SAME = { louder: 'loud', quieter: 'quiet', 'more bass': 'boomy', 'less bass': 'thin' };
+function showCard(ear, heard) {
+  const { x, z } = picked, V = VIEWS[S.view], ok = scored(x, z), m = ok && measure(x, z), word = m && V.word(m), key = SAME[word] || word, fine = m && (V.fine.call ? V.fine(m) : V.fine), low = S.low < 89 ? 0 : 1, group = spots.find(p => p.x === x && p.z === z);
+  const most = S.view === 'rough' || !!picked.desk, p = most && topsOn() && profileAt(ear, src, G), r0 = p && roughness(p, typical), whole = r0 && r0.score > .5 && (r0.kind === 'loud' || r0.kind === 'quiet');
+  const d = most ? p ? p.bands.map((v, i) => v - typical.bands[i] - (whole ? 0 : p.all - typical.all)) : Array(8).fill(0) : BANDS.map(f => levelAt(ear, f, src, G) - desk.bands[f]); if (S.view === 'lows' && m && !most) d[low] = m.d;          // the band the word is about, exactly as the word heard it
+  tone = d;
+  let title = word ? cap(word) : ok ? fine[0] : 'No seats', hint = word ? HINTS[key] : ok ? fine[1] : 'Nobody sits here, so it isn’t scored.', pic = word ? ICON[word] || word : ok ? 'fine' : 'sit';
+  const shared = S.view === 'rough' && word && m.r.kind === 'tone' && Math.abs(m.r.db) - deskShare(m.r) < 2; if (shared) hint = `${cap(word)} next to most seats. Your desk gets some too.`;
+  if (picked.desk) { title = 'Your desk'; pic = 'desk'; hint = topsOn() ? deskNote(true) : ''; }
+  if (!heard.length) { title = anyOn() ? 'Only subs' : 'Silent'; pic = 'quiet'; hint = anyOn() ? 'Only the subs are on.' : 'Every speaker is off.'; }
+  $('verdict').textContent = title; $('vicon').innerHTML = icon(pic); $('where').textContent = picked.desk ? 'where you mix' : group ? `Worst of ${group.seats} seats: ${group.where}` : place(x, z); $('ends').children[1].textContent = most ? 'most seats' : 'your desk'; $('hint').textContent = hint;
+  $('card').className = 'chip ' + (!heard.length || picked.desk || !word ? ok && heard.length ? 'fine' : 'cool' : COOL.includes(word) ? 'cool' : '');
+  $('sound').hidden = !heard.length; $('there').hidden = false; $('here').hidden = !!picked.desk; Parts.curve($('curve'), d, { live: ears.on ? level() : 0 });
+  const lean = v => Math.abs(v) < 1.5 ? 'about the same' : v > 0 ? 'more' : 'less'; $('curve').ariaLabel = `Compared with ${most ? 'most seats' : 'your desk'}: ${lean(d[low])} bass, ${lean(d[4])} mids, ${lean(d[6])} treble.`;
+  const face3 = (id, on, n) => { $(id).ariaPressed = String(on); $(id).firstElementChild.innerHTML = icon(n); if (!on) $(id).style.removeProperty('--l'); };
+  $('acts').classList.toggle('on', ears.on); for (const [id, on] of [['here', ears.here], ['there', !ears.here]]) $(id).querySelector('i').textContent = ears.on && on ? ' playing' : '';
+  face3('here', ears.on && ears.here, ears.on && ears.here ? 'stop' : 'play'); face3('there', ears.on && !ears.here, ears.on && !ears.here ? 'stop' : 'play');
+  const sat = seated && Math.hypot(seated.x - x, seated.z - z) < .1; face3('sit', !!sat, sat ? 'up' : 'sit'); $('sit').lastElementChild.textContent = sat ? 'Get up' : picked.seat ? 'Sit here' : 'Stand here';
+  const r = m && S.view === 'rough' ? word && m.r : m && S.view === 'time' ? word && { kind: 'echo', ms: m.t.gap } : null, tip = [shared && HINTS[key], TIPS[key]].filter(Boolean).join(' ');
+  $('more').hidden = !heard.length;
+  $('why').replaceChildren(...[ok && el('p', { style: 'font-weight:600', textContent: cap(V.unit(m)) }), picked.desk && topsOn() && el('p', { textContent: deskNote() }), SOUNDS[key] && el('p', { textContent: SOUNDS[key] }), r && el('p', { className: 'dim', textContent: cause(x, z, r) }), S.view === 'ring' && ok && el('p', { className: 'dim', textContent: `The ${G[m.h.g].name.toLowerCase()} feed it the most.` }), tip && !picked.desk && el('p', { textContent: tip }),
+    el('h2', { textContent: 'Speakers heard, first to last' }), el('ol', {}, ...heard.map((h, i) => el('li', {}, el('span', { textContent: cap(unitName(h)) }), el('span', { textContent: i ? `+${(h.ms - heard[0].ms).toFixed(0)} ms` : 'first' })))),
+    el('h2', { textContent: most ? whole ? 'Against most seats, dB' : 'Against most seats at the same loudness, dB' : 'Against your desk, dB' }), el('div', { id: 'nums' }, ...d.map((v, i) => el('div', {}, sign(v), el('small', { textContent: S.view === 'lows' && !most && i === low ? S.low : BANDS[i] >= 1000 ? BANDS[i] / 1000 + 'k' : BANDS[i] })))),
+    el('p', { className: 'dim', textContent: 'A prediction, best on headphones.' }), el('button', { className: 'link', textContent: ears.own ? 'Change recording' : 'Use my own recording', onclick: () => $('file').click() })].filter(Boolean));
+}
+$('here').onclick = () => toggleEar(true); $('there').onclick = () => toggleEar(false);
+const toggleEar = here => { if (ears.on && ears.here === here) { hush(); mark(picked); } else listen(here); };
+$('sit').onclick = () => seated && Math.hypot(seated.x - picked.x, seated.z - picked.z) < .1 ? leave() : sit(picked);
+$('shut').onclick = () => { mark(null); $('gl').focus({ preventScroll: true }); }; $('more').onclick = () => { const on = $('why').hidden; $('why').hidden = !on; $('more').ariaExpanded = String(on); touch(); };
+
+{ const card = $('card'), head = card.querySelector('header'); let y0 = null, dy = 0, v = 0, t0 = 0;
+  head.addEventListener('pointerdown', e => { if (!phone() || e.target.closest('button')) return; y0 = e.clientY; dy = v = 0; t0 = e.timeStamp; head.setPointerCapture(e.pointerId); card.style.transition = ''; card.style.animation = 'none'; });
+  head.addEventListener('pointermove', e => { if (y0 === null) return; const d = e.clientY - y0; v = mix(v, (d - dy) / Math.max(1, e.timeStamp - t0), .5); t0 = e.timeStamp; dy = d; card.style.transform = `translateY(${d > 0 ? d : d / 5}px)`; });
+  for (const n of ['pointerup', 'pointercancel']) head.addEventListener(n, e => { if (y0 === null) return; y0 = null; if (e.timeStamp - t0 > 80) v = 0; const away = dy + v * 200 > card.offsetHeight / 3; card.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)'; card.style.transform = away ? 'translateY(120%)' : '';
+    setTimeout(() => { if (away) mark(null); card.style.transition = card.style.transform = card.style.animation = ''; }, 250); }); }
+
+// ---------- controls ----------
+const slider = (name, min, max, step, get, set, fmt) => { const out = el('output', { textContent: fmt(get()) }), i = el('input', { type: 'range', min, max, step, value: get(), oninput: () => { set(+i.value); out.textContent = fmt(get()); queue(); } }); return el('label', { className: 's' }, el('span', { textContent: name }), out, i); };
+const bare = (name, min, max, step, get, set, fmt) => { const l = slider(name, min, max, step, get, set, fmt), [, out, i] = l.children; i.ariaLabel = name; return [i, out]; };
+const chips = (items, get, set) => { const r = el('div', { className: 'row' }); r.append(...items.map(([v, t, n]) => { const b = el('button', { ariaPressed: String(get() === v), ariaLabel: t, title: t, onclick: () => { set(v); refresh(); } }); n ? face(b, n, t) : b.textContent = t; return b; })); return r; };
+function keepFocus(box, ...kids) { const i = [...box.querySelectorAll('button,input')].indexOf(document.activeElement); box.replaceChildren(...kids); if (i >= 0) box.querySelectorAll('button,input')[i]?.focus(); }
+function dock() {
+  const d = $('dock'), v = S.view; d.hidden = v === 'rough'; d.className = 'chip' + (v === 'ring' ? ' mics' : ''); $('place').classList.toggle('docked', v !== 'rough');
+  if (v === 'loud') keepFocus(d, ...bare('Which sound', 0, 8, 1, () => S.band === 'all' ? 0 : BANDS.indexOf(S.band) + 1, i => S.band = i ? BANDS[i - 1] : 'all', i => i ? hz(BANDS[i - 1]) : 'All'));
+  if (v === 'lows') keepFocus(d, chips([[false, 'Kick', 'kick'], [true, 'Held note', 'note']], () => S.held, v => S.held = v), ...bare('Frequency', 30, 125, 1, () => S.low, v => S.low = v, v => v + ' Hz'));
+  if (v === 'time') { const b = el('button', { id: 'play', className: 'round', onclick: () => { playing = !playing; if (playing && S.t >= 119) S.t = 0; clap(); } }), [i, out] = bare('Time after the clap', 0, 120, 1, () => S.t, () => {}, v => v.toFixed(0) + ' ms'); i.id = 'scrub'; out.id = 'ms'; i.oninput = () => { playing = false; S.t = +i.value; clap(); }; keepFocus(d, b, i, out); clap(false); }
+  if (v === 'ring') keepFocus(d, chips(Object.entries(MICS).map(([k, m]) => [k, m.name, k]), () => S.mic, v => S.mic = v));
+}
+function panel() {
+  $('views').childElementCount || $('views').append(...Object.entries(VIEWS).map(([k, v]) => { const b = face(el('button', { onclick: () => show(k) }), v.icon, v.tab); b.dataset.v = k; return b; }));
+  for (const b of $('views').children) b.ariaPressed = String(b.dataset.v === S.view);
+  dock();
+  keepFocus($('spk'), ...Object.entries(G).map(([k, g]) => { const cb = el('input', { type: 'checkbox', checked: g.on, onchange: () => { g.on = cb.checked; queue(); } });
+    return el('div', { className: 'spk' }, el('label', { className: 'name' }, cb, g.name), el('div', { className: 'two' }, slider('Level', -20, 20, 1, () => g.level, v => g.level = v, v => sign(v) + ' dB'), slider('Delay', 0, 80, .1, () => g.delay, v => g.delay = v, v => v.toFixed(1) + ' ms'))); }));
+  keepFocus($('subs'), el('h2', { textContent: 'Where the subs are' }), chips([['lr', 'Left + right'], ['centre', 'Centre block'], ['row', 'Row across']], () => R.subs, v => R.subs = v), slider('Spread', ...LIMITS.subX, .1, () => R.subX, v => R.subX = v, v => R.subs === 'centre' ? 'not used in a block' : v.toFixed(1) + ' m from centre'));
+  $('voice').replaceChildren(el('h2', { textContent: 'For the Feedback view' }), slider('Voice level at your desk', 65, 95, 1, () => S.target, v => S.target = v, v => v + ' dB'));
+  const m = v => v.toFixed(1) + ' m', rs = (n, k) => slider(n, ...LIMITS[k], .1, () => R[k], v => R[k] = v, m);
+  $('room').replaceChildren(rs('Room width', 'width'), slider('Stage to back wall', ...LIMITS.depth, .1, () => R.depth, v => { const gap = R.depth - R.deskZ; R.depth = v; R.deskZ = v - gap; }, m), rs('Ceiling height', 'ceiling'), slider('Rows under each overhang', ...LIMITS.wingRows, 1, () => R.wingRows, v => R.wingRows = v, v => v), rs('Main hangs from centre', 'hangX'), rs('Top of main hangs', 'hangTop'), rs('Delays from the stage', 'delayZ'), rs('Delay height', 'delayY'), slider('Reverb time', ...LIMITS.reverb, .1, () => R.reverb, v => R.reverb = v, v => v.toFixed(1) + ' s'));
+  $('recname').textContent = ears.own ? 'Here and Desk play your recording.' : 'Here and Desk play a short band loop.';
+}
+function show(k) { S.view = k; playing = false; room.setWaves(null); if (k === 'time' && topsOn() && !calm.matches) { S.t = 0; playing = true; } refresh(); if (playing) clap(); }
+$('line').onclick = () => { const d = lineUp(R, src); for (const k in d) G[k].delay = d[k]; refresh(); };
+$('zero').onclick = () => { for (const k in G) G[k].delay = 0; refresh(); };
+$('reset').onclick = () => { fresh(); mark(null); refresh(); go('Room'); };
+const refresh = () => { panel(); compute(); save(); };
+let queued = false, settle = 0;                     // coarse while a slider moves, full detail when it stops
+const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; if (asleep) return; moving(); compute(true); save(); clearTimeout(settle); settle = setTimeout(() => { settle = 0; compute(); }, 180); }); } };
+function drawer(on) { opened = on; $('drawer').inert = !on; $('gear').ariaExpanded = String(on); document.body.classList.toggle('open', on); if (['Room', 'Above'].includes(where)) go(where);          // keep the whole room beside the settings
+  if (on) { suggest(); $('dclose').focus({ preventScroll: true }); } else $('gear').focus({ preventScroll: true }); }
+$('gear').onclick = () => drawer(!opened); $('dclose').onclick = () => drawer(false); $('guess').onclick = () => { drawer(true); $('unsure').open = true; $('unsure').scrollIntoView({ block: 'nearest' }); };
+$('rec').onclick = () => $('file').click();
+
+// ---------- one clap ----------
+const WAVE = { mains: [.35, .78, .98], delay: [1, .76, .2], side: [.95, .5, .85], under: [.6, .95, .6], front: [1, .6, .45] };
+function clap(draw = true) {
+  const b = $('play'); if (b) { b.innerHTML = icon(playing ? 'pause' : 'play'); b.ariaLabel = playing ? 'Pause' : 'Play one clap'; $('scrub').value = S.t; $('ms').textContent = S.t.toFixed(0) + ' ms'; }
+  if (!draw) return;
+  const loud = Math.max(...src.filter(s => G[s.g].on && s.g !== 'subs').map(s => G[s.g].level), -99), end = 1 - ease(100, 120, S.t);
+  room.setWaves(end <= 0 ? null : [...new Set(src.filter(s => s.g !== 'subs' && G[s.g].on).map(s => s.unit))].map(u => { const bs = src.filter(s => s.unit === u), s = bs[bs.length >> 1];
+    return { p: s.p, r: (S.t - G[s.g].delay) / 1000 * SOS, color: WAVE[s.g], gain: end * clamp(1 + (G[s.g].level - loud) / 30, .25, 1), f: s.f, unit: u }; }).filter(w => w.r > 0));
+  moving(); touch();
+}
+
+// ---------- the room, and the camera ----------
+const cv = $('gl'), inApp = document.documentElement.classList.contains('in-app'); let room;          // the app sets in-app before loading and shows its own Mixy
+try { room = RoomScene.create(cv); } catch (e) { document.body.append(el('div', { id: 'sorry', role: 'alert', textContent: 'This browser can’t draw 3D. Try Chrome or Safari, or turn on graphics acceleration.' })); window.roomPause = window.roomResume = () => {}; throw e; }
+const FOV = 48, narrow = () => cv.clientWidth < cv.clientHeight, clear = () => narrow() ? [-70, 70, -70, 130] : cv.clientHeight < 500 ? [120, 8, 20, 10] : [30, 30, 30, 34];
+/// Far enough back that the whole room fits between the buttons, looking this way.
+function frameRoom(yaw, pitch) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), f = [-sy * cp, -sp, -cy * cp], r = [cy, 0, -sy], u = [-sy * sp, cp, -cy * sp], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const w = cv.clientWidth, h = cv.clientHeight, k = h / 2 / Math.tan(FOV * RAD / 2), [l, t, e0, b0] = clear(), e = e0 + (opened && cv.clientWidth > 900 ? 340 : 0), b = pitch > 1.5 ? Math.max(b0, 104) : b0, pts = []; for (const x of [-R.width / 2, R.width / 2]) pts.push([x, 0, R.depth], [x, 0, -R.stageDepth], [x, R.ceiling, -R.stageDepth]);
+  let at = [0, 0, R.depth / 2 - 4], dist = R.width * 1.3;
+  for (let i = 0; i < 12; i++) {
+    const s = pts.map(p => { const d = p.map((v, j) => v - at[j]), z = Math.max(1, dot(d, f) + dist); return [dot(d, r) / z * k, -dot(d, u) / z * k]; }), xs = s.map(p => p[0]), ys = s.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const mx = (x0 + x1 - l + e) / 2 * dist / k, my = (y0 + y1 - t + b) / 2 * dist / k; at = at.map((v, j) => v + r[j] * mx - u[j] * my); dist *= Math.max((x1 - x0) / (w - l - e), (y1 - y0) / (h - t - b));
+  }
+  const down = at[1] / sp; return { target: at.map((v, j) => v + f[j] * down), dist: dist + down, yaw, pitch };          // look at a point on the floor
+}
+/// dist 0 = standing at target and looking around from there.
+const CAMS = {
+  Room: ['room', () => frameRoom(.5, .72)],
+  Above: ['above', () => frameRoom(0, 1.55)],
+  Desk: ['desk', () => ({ x: 0, z: R.deskZ, yaw: 0, desk: true })],
+  Stage: ['stage', () => ({ x: 0, z: -2, yaw: 180 })],
+};
+let cam = { target: [0, 0, 8], dist: 80, yaw: 1.25, pitch: 1.1, fov: FOV }, speed = {}, goal = null, pace = 6, seated = null, back = null, near = null, where = '', dirty = true, last = 0, lastMove = 0, still = false, eye, fwd, asleep = false, stale = false, drawing = 0;
+const touch = () => { dirty = true; }, moving = () => { lastMove = performance.now(); if (still) { still = false; room.setQuality('move'); } dirty = true; };
+const turnTo = yaw => cam.yaw + Math.atan2(Math.sin(yaw - cam.yaw), Math.cos(yaw - cam.yaw));
+function fly(g, quick = 6) { goal = { ...cam, fov: FOV, ...g }; goal.yaw = turnTo(goal.yaw); pace = quick; if (calm.matches) { cam = goal; goal = null; } moving(); }
+function stand(p) { seated = p; paint(); if (map) drawPins(); document.body.classList.toggle('sat', !!p); $('leave').hidden = !p; if (p) face($('leave'), 'up', 'See the room'); }
+function go(name) { where = name; near = null; const g = CAMS[name][1](); if (g.target) { stand(null); fly(g); } else sit(g); lit(); }
+const lit = () => { for (const b of $('cams').children) b.ariaPressed = String(b.ariaLabel === where); };
+/// Down to eye height at a spot, facing the way its chair does and turning up to 60 degrees toward the middle of the stage.
+function sit(p) {
+  if (!seated) back = { ...(goal || cam) }; near = null; stand(p); where = p.desk ? 'Desk' : onStage(p.x, p.z) ? 'Stage' : ''; lit();
+  const at = [p.x, floorY(p.x, p.z) + (p.seat ? 1.2 : 1.7), p.z], aim = onStage(p.x, p.z) ? [0, 1.2, R.depth * .6] : [0, 2.3, -3], dx = aim[0] - at[0], dz = aim[2] - at[2], face = p.yaw * RAD, off = Math.atan2(-dx, -dz) - face, turn = clamp(Math.atan2(Math.sin(off), Math.cos(off)), -1.05, 1.05);
+  fly({ target: at, dist: 0, yaw: face + turn, pitch: (phone() && picked ? .3 : 0) - Math.atan2(aim[1] - at[1], Math.max(3, Math.hypot(dx, dz))), fov: 58 }, 3.2); if (picked) mark(picked);          // on a phone the card covers the lower half, so look lower
+}
+function leave() { stand(null); where = ''; const b = back || CAMS.Room[1](); fly(b.dist > 3 ? b : CAMS.Room[1](), 4); lit(); if (picked) mark(picked); }
+$('leave').onclick = leave;
+/// Close to a spot. Under an overhang the camera stays below its ceiling and looks in from the middle.
+function visit(x, z) {
+  stand(null); near = null; where = ''; lit(); const under = z < 0 && !onStage(x, z), yaw = under ? -Math.sign(x) * 1.05 : clamp(cam.yaw, -.6, .6), k = phone() ? 3 : .5;
+  fly({ target: [x + Math.sin(yaw) * k, 1, z + Math.cos(yaw) * k], dist: under ? 9 : phone() ? 17 : 14, yaw, pitch: under ? .17 : .7 });
+}
+function closeUp(s) { const bs = src.filter(q => q.unit === s.unit), c = [0, 1, 2].map(k => bs.reduce((a, q) => a + q.p[k], 0) / bs.length); stand(null); where = ''; lit(); fly({ target: c, dist: 6, yaw: Math.atan2(s.f[0], s.f[2]) - Math.sign(c[0]) * .35, pitch: c[1] > 2 ? -.1 : .3 }); near = s; }
+$('cams').append(...Object.entries(CAMS).map(([n, [i]]) => { const b = face(el('button', { onclick: () => go(n) }), i); b.ariaLabel = n; return b; }));
+function aim() {
+  const cp = Math.cos(cam.pitch); fwd = [-Math.sin(cam.yaw) * cp, -Math.sin(cam.pitch), -Math.cos(cam.yaw) * cp]; eye = cam.target.map((t, i) => t - fwd[i] * cam.dist); if (eye[1] < .35) eye[1] = .35;
+  room.setCamera({ eye, target: cam.dist > .5 ? cam.target : eye.map((v, i) => v + fwd[i] * 5), fov: cam.fov });
+}
+/// Where a screen point lands on the stage top or the floor.
+function ground(mx, my) { const { origin: o, dir: d } = room.ray(mx, my); for (const y of [R.stageH, 0]) { if (Math.abs(d[1]) < 1e-4) return null; const k = (y - o[1]) / d[1]; if (k < 0) continue; const x = o[0] + d[0] * k, z = o[2] + d[2] * k; if (y ? onStage(x, z) && z >= -R.stageDepth : z >= -R.stageDepth && z <= R.depth && Math.abs(x) <= R.width / 2 && !onStage(x, z)) return [x, z]; } return null; }
+/// The first chair or person the pointer is on: each is a post 1.35 m high.
+function seatUnder(mx, my) {
+  const { origin: o, dir: d } = room.ray(mx, my), q = d[0] ** 2 + d[2] ** 2; let best = null, near = 1e9; if (q < 1e-9) return null;
+  for (const s of seats) { let k = ((s.x - o[0]) * d[0] + (s.z - o[2]) * d[2]) / q; if (k < .6) continue; const drop = d[1] < 0 ? (.2 - o[1]) / d[1] : 1e9; k = Math.min(k, Math.max(k - .35, drop)); const y = o[1] + d[1] * k; if (y < 0 || y > 1.35 || k > near) continue; if (Math.hypot(o[0] + d[0] * k - s.x, o[2] + d[2] * k - s.z) < .3) { near = k; best = s; } }
+  return best;
+}
+const spotUnder = p => { const s = seatUnder(...p); return s ? [s.x, s.z] : ground(...p); };
+function speakerUnder([mx, my], slack = 4) {
+  let best = null, z = 1e9;
+  for (const s of src) { const p = room.project(s.p); if (!p || p[2] > z) continue; const k = cv.clientHeight / (2 * Math.tan(cam.fov * RAD / 2) * p[2]); if (Math.hypot(p[0] - mx, p[1] - my) < Math.max(s.w, s.h) * k / 2 + slack) { z = p[2]; best = s; } }
+  return best;
+}
+
+// ---------- what floats over the room ----------
+const pins = [], tags = [];
+const pool = (list, n, make) => { while (list.length < n) list.push(make()); list.forEach((e, i) => e.hidden = i >= n); };
+const pinCap = () => phone() || cv.clientHeight < 500 ? 4 : 6;
+function drawPins() {
+  const list = (picked ? spots.filter(p => Math.hypot(p.x - picked.x, p.z - picked.z) > .1) : spots), n = pinCap(), top = [...list].sort((a, b) => b.v - a.v)[0];
+  let use = list.slice(0, n); if (top && !use.includes(top)) use[n - 1] = top; if (seated?.seat || S.view === 'ring') use = [];
+  pool(pins, use.length, () => { const b = el('button', { className: 'pin' }); $('pins').append(b); return b; });
+  use.forEach((p, i) => { const b = pins[i], share = p.seats / seats.length; b.at = p; b.first = p === top; b.className = 'pin' + (share > .05 ? ' big' : share < .015 ? ' small' : '') + (b.first ? ' first' : '') + (COOL.includes(p.word) ? ' cool' : ''); b.innerHTML = icon(ICON[p.word] || p.word) + `<span>${cap(p.word)}</span><i>${p.seats}</i>`; b.ariaLabel = `${cap(p.word)}: ${p.seats} seats, ${p.where}. Go to the worst.`; b.onclick = () => { visit(p.x, p.z); pick(p.x, p.z); }; b.size = null; });
+}
+const hits = (a, list) => list.some(b => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]);
+const move = (e, x, y) => { e.style.transform = `translate(${x | 0}px,${y | 0}px)`; e.style.visibility = 'visible'; };
+function overlay() {
+  const w = cv.clientWidth, h = cv.clientHeight, taken = ['top', 'guess', 'leave', 'views', 'key', 'dock', 'place', 'card', 'tour'].map(i => $(i).getBoundingClientRect()).filter(r => r.width).map(r => [r.x - 4, r.y - 4, r.width + 8, r.height + 8]), ok = r => r[0] > 4 && r[1] > 4 && r[0] + r[2] < w - 4 && r[1] + r[3] < h - 4 && !hits(r, taken);
+  if (S.view === 'ring') { const [x, z] = S.talker, p = room.project([x, floorY(x, z) + 1.9, z]); if (p && !seated) { const at = [clamp(p[0] - 37, 6, w - 80), Math.max(6, p[1] - 84)]; move($('talk'), ...at); taken.push([...at, 74, 74]); } else $('talk').style.visibility = 'hidden'; }
+  const buddy = () => {
+    const m = !inApp && worst && !picked && !seated && tour === null && room.project(worst), sw = $('say').offsetWidth || 150; let shown = false;
+    if (m) place: for (const gap of [14, 50, 90, 130]) for (const up of [52, 20, 90, 130]) for (const s of [-1, 1]) { const y = m[1] - up, mx = m[0] + (s < 0 ? -58 - gap : gap), bx = s < 0 ? mx - sw + 4 : mx + 54, r = [Math.min(mx, bx), y - 4, sw + 54, 62]; if (!ok(r)) continue; move($('mixy'), mx, y); move($('say'), bx, y - 4); taken.push(r); shown = true; break place; }
+    if (!shown) $('mixy').style.visibility = $('say').style.visibility = 'hidden';
+  };
+  if (S.view === 'ring' || !pins.some(b => !b.hidden)) buddy();
+  for (const b of [...pins].sort((a, c) => c.first - a.first)) { if (b.hidden) continue; const p = room.project([b.at.pin[0], 1.4, b.at.pin[1]]); b.size ||= [b.offsetWidth, b.offsetHeight]; const [bw, bh] = b.size; let done = false;
+    if (p && p[0] > 0 && p[0] < w && p[1] < h) for (const up of [0, 1, 2, 3]) { for (const s of [0, -.36, .36]) { const x = p[0] - bw / 2 + s * bw, stem = 14 + up * (bh + 6), y = p[1] - stem - bh, r = [x, y, bw, bh]; if (!ok(r)) continue; move(b, x, y); b.style.setProperty('--stem', stem + 'px'); b.style.setProperty('--sx', p[0] - x + 'px'); b.style.zIndex = 4 - up; taken.push([x - 4, y - 3, bw + 8, bh + 6]); done = true; break; } if (done) break; }
+    if (!done) b.style.visibility = 'hidden'; if (b.first) buddy(); }
+  const named = near ? src.filter((s, i) => src.findIndex(q => q.unit === s.unit) === i) : hot ? [hot] : [];
+  pool(tags, named.length, () => { const e = el('span', { className: 'tag' }); $('tags').append(e); return e; });
+  named.forEach((s, i) => { const e = tags[i], bs = src.filter(q => q.unit === s.unit), t = cap(unitName(s)) + (G[s.g].on ? '' : ', off'), p = room.project([s.p[0], Math.max(...bs.map(b => b.p[1])) + .45, s.p[2]]); if (e.textContent !== t) e.textContent = t; const tw = e.offsetWidth, r = p && [p[0] - tw / 2, p[1] - 26, tw, 26]; if (p && (near ? p[2] < 16 && ok(r) : p[2] > 0)) { move(e, r[0], r[1]); taken.push(r); } else e.style.visibility = 'hidden'; });
+  Parts.plan($('plan'), { R, colour: colourAt, pins: S.view === 'ring' ? [{ x: S.talker[0], z: S.talker[1] }] : spots.slice(0, 6).map(p => ({ x: p.pin[0], z: p.pin[1], r: p.v })), cam: { x: eye[0], z: eye[2], yaw: cam.yaw }, picked: picked && [picked.x, picked.z] });
+}
+$('plan').onclick = e => { const [x, z] = Parts.planPoint($('plan'), R, e.offsetX, e.offsetY), p = spotAt(x, z); if (seated || p.desk) sit(p); else visit(p.x, p.z); mark(p); };
+
+const settleSpring = (k, to, dt) => { const v = speed[k] || 0, d = cam[k] - to, t = (v + pace * d) * dt, e = Math.exp(-pace * dt); speed[k] = (v - pace * t) * e; cam[k] = to + (d + t) * e; return Math.abs(cam[k] - to) + Math.abs(speed[k]) * .05; };
+function frame(now) {
+  drawing = requestAnimationFrame(frame);
+  const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+  if (goal && dt) { [cam.x, cam.y, cam.z] = cam.target; const left = settleSpring('x', goal.target[0], dt) + settleSpring('y', goal.target[1], dt) + settleSpring('z', goal.target[2], dt) + settleSpring('dist', goal.dist, dt) + 5 * settleSpring('yaw', goal.yaw, dt) + 5 * settleSpring('pitch', goal.pitch, dt) + .1 * settleSpring('fov', goal.fov, dt); cam.target = [cam.x, cam.y, cam.z]; if (left < .012) { cam = { ...goal }; goal = null; speed = {}; } moving(); }
+  if (walk) { walk.t = calm.matches ? 1 : Math.min(1, walk.t + dt / 4); S.talker = walk.from.map((v, i) => mix(v, walk.to[i], walk.t)); if (walk.t === 1) walk = null; summarise(); moving(); }
+  if (playing) { S.t = Math.min(120, S.t + dt * 25); if (S.t >= 120) playing = false; clap(); }
+  if (ears.on && picked && now - (frame.heard || 0) > 50) { frame.heard = now; const l = level(); $(ears.here && !picked.desk ? 'here' : 'there').style.setProperty('--l', calm.matches ? .5 : l.toFixed(2)); if (now - (frame.wave || 0) > 200) { frame.wave = now; Parts.curve($('curve'), tone, { live: l }); } }
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1), size = w + '|' + h + '|' + dpr; if (frame.size !== size) { frame.size = size; room.size(w, h, dpr); drawPins(); touch(); }
+  if (!still && now - lastMove > 150) { still = true; room.setQuality('still'); touch(); }
+  if (dirty) { dirty = false; aim(); room.render(); overlay(); }
+}
+
+// ---------- hear it: the picked spot's tone, late speakers and reverb, applied to a band loop or your own recording ----------
+const ears = { on: false, here: true, own: null };
+/// A dry two-bar groove (kick, snare, hat, bass, keys), made here so there is nothing to download.
+function groove(ac) {
+  const rate = ac.sampleRate, beat = 60 / 92, n = Math.round(beat * 8 * rate), b = ac.createBuffer(1, n, rate), o = b.getChannelData(0); let seed = 7;
+  const noise = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1, hit = (at, len, f) => { const s = Math.round(at * beat * rate); for (let i = 0; i < len * rate; i++) o[(s + i) % n] += f(i / rate); };
+  for (const t of [0, 2.5, 4, 6.5]) hit(t, .35, t => .8 * Math.sin(2 * Math.PI * (52 * t + 3.2 * (1 - Math.exp(-t * 32)))) * Math.exp(-t * 11) + .12 * noise() * Math.exp(-t * 300));
+  for (const t of [1, 3, 5, 7]) hit(t, .25, t => (.3 * noise() + .25 * Math.sin(2 * Math.PI * 190 * t)) * Math.exp(-t * 20));
+  for (let t = 0; t < 8; t += .5) { let last = 0; hit(t, .06, t => { const x = noise(), y = x - last; last = x; return .1 * y * Math.exp(-t * 70); }); }
+  [[0, 41.2], [1.5, 41.2], [2, 49], [4, 32.7], [5.5, 32.7], [6, 36.7]].forEach(([at, f]) => hit(at, beat * 1.3, t => { let v = 0; for (let k = 1; k < 7; k++) v += Math.sin(2 * Math.PI * f * k * t) / k; return .2 * v * Math.min(1, t * 200) * Math.exp(-t * 2.4); }));
+  [[0, [329.6, 392, 493.9]], [2, [293.7, 392, 493.9]], [4, [261.6, 329.6, 392]], [6, [293.7, 370, 440]]].forEach(([at, ch]) => hit(at, beat * 1.95, t => { let v = 0; for (const f of ch) for (let k = 1; k < 9; k++) v += Math.sin(2 * Math.PI * f * k * t) / k ** 1.4; return .055 * v * Math.min(1, t * 120) * Math.exp(-t * 1.5); }));
+  let peak = 0; for (const v of o) peak = Math.max(peak, Math.abs(v)); for (let i = 0; i < n; i++) o[i] *= .8 / peak; return b;
+}
+function wire(ac, out) {
+  const w = { ac, out }; w.in = ac.createGain();
+  w.eq = BANDS.map((f, i) => { const q = ac.createBiquadFilter(); q.type = i ? i === 7 ? 'highshelf' : 'peaking' : 'lowshelf'; q.frequency.value = i ? i === 7 ? 5700 : f : 88; q.Q.value = 1.3; return q; });
+  w.eq.reduce((a, b) => (a.connect(b), b), w.in); const last = w.eq[7];
+  w.dry = ac.createGain(); last.connect(w.dry).connect(out);
+  w.taps = [0, 1, 2, 3].map(() => { const d = ac.createDelay(.3), g = ac.createGain(); g.gain.value = 0; last.connect(d).connect(g).connect(out); return { d, g }; });
+  w.room = ac.createConvolver(); w.room.normalize = false; w.wet = ac.createGain(); last.connect(w.room).connect(w.wet).connect(out); return w;
+}
+/// What reaches one ear: band levels against the desk, late speakers, and how much later reverb.
+function hearing([x, z]) { const ear = x === null || z === R.deskZ ? deskEar(R) : [x, floorY(x, z) + 1.2, z], t = timingAt(ear, src, G); return { bands: BANDS.map(f => levelAt(ear, f, src, G) - desk.bands[f]), clarity: clarityAt(ear, src, G), late: t.heard.slice(1).map(h => ({ ms: h.ms - t.heard[0].ms, amp: Math.pow(10, (h.level - t.heard[0].level) / 20) })).filter(l => l.ms > 12).sort((a, b) => b.amp - a.amp).slice(0, 4) }; }
+function apply(w, h, glide = .04) {
+  const now = w.ac.currentTime, to = (p, v) => glide ? p.setTargetAtTime(v, now, glide) : p.value = v, g = h.bands.map(v => clamp(v, -24, 15)), f = new Float32Array(BANDS), m = new Float32Array(8), ph = new Float32Array(8), want = [...g];
+  // neighbouring filters overlap: nudge until the whole chain lands on the wanted level in every band
+  const probe = w.eq.map(q => { const c = w.ac.createBiquadFilter(); c.type = q.type; c.frequency.value = q.frequency.value; c.Q.value = q.Q.value; return c; });
+  for (let k = 0; k < 12; k++) { const sum = Array(8).fill(0); probe.forEach((c, i) => { c.gain.value = g[i]; c.getFrequencyResponse(f, m, ph); m.forEach((v, j) => sum[j] += 20 * Math.log10(v)); }); g.forEach((_, i) => g[i] = clamp(g[i] + .7 * (want[i] - sum[i]), -36, 24)); }
+  w.eq.forEach((q, i) => to(q.gain, g[i])); const norm = 1 / Math.sqrt(1 + h.late.reduce((a, l) => a + l.amp ** 2, 0)); to(w.dry.gain, norm);
+  w.taps.forEach((t, i) => { const l = h.late[i]; if (l) to(t.d.delayTime, l.ms / 1000); to(t.g.gain, l ? l.amp * norm : 0); }); to(w.wet.gain, Math.pow(10, -h.clarity / 20));
+  if (w.rt !== R.reverb) { w.rt = R.reverb; const r = w.ac.sampleRate, n = Math.round((R.reverb + .05) * r), b = w.ac.createBuffer(2, n, r); for (let c = 0; c < 2; c++) { const o = b.getChannelData(c); let e = 0; for (let i = Math.round(.05 * r); i < n; i++) { o[i] = (Math.random() * 2 - 1) * Math.exp(-6.9 * i / r / R.reverb); e += o[i] ** 2; } e = Math.sqrt(e); for (let i = 0; i < n; i++) o[i] /= e; } w.room.buffer = b; }
+}
+const tune = () => apply(ears.w, hearing(ears.here && picked ? [picked.x, picked.z] : [null]));
+function listen(here) {
+  if (asleep) return;
+  ears.here = here;
+  if (!ears.w) { const ac = new AudioContext(), vol = ac.createGain(), lim = ac.createDynamicsCompressor(); vol.gain.value = .3; lim.threshold.value = -4; lim.ratio.value = 20; lim.knee.value = 0; lim.attack.value = .002; ears.scope = ac.createAnalyser(); vol.connect(lim).connect(ears.scope).connect(ac.destination); ears.w = wire(ac, vol); }
+  if (!ears.on) { ears.on = true; ears.w.ac.resume(); const s = ears.src = ears.w.ac.createBufferSource(); s.buffer = ears.own || (ears.loop ||= groove(ears.w.ac)); s.loop = true; s.connect(ears.w.in); s.start(); }
+  mark(picked);
+}
+function hush() { if (ears.on) { ears.on = false; ears.src.stop(); ears.src.disconnect(); } }
+$('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const buf = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await f.arrayBuffer()); hush(); ears.own = buf; panel(); if (picked) listen(ears.here); } catch { $('recname').textContent = $('hint').textContent = 'That file won’t play here. Try an MP3, WAV or M4A.'; } };
+/// How loud it is right now, 0..1, for the buttons and the curve.
+function level() { const a = ears.scope; if (!a) return 0; const d = level.d ||= new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); let e = 0; for (const v of d) e += v * v; return clamp(Math.sqrt(e / d.length) * 9, 0, 1); }
+
+// ---------- tour ----------
+let steps = [], before = null, stepped = 0;
+function plan() {
+  const step1 = { say: '', go: () => { show('rough'); mark(null); go('Room'); } };
+  if (!topsOn()) return [{ ...step1, say: anyOn() ? 'Only the subs are on. Turn on more in settings.' : 'Every speaker is off. Turn some on in settings.' }];
+  const seen = new Set(), list = [...spots].sort((a, b) => b.v - a.v).filter(p => !seen.has(p.word) && seen.add(p.word)).slice(0, 2), w = [...seats].filter(s => s.wing && s.x > 0).sort((a, b) => Math.abs(a.z + R.stageDepth / 2) - Math.abs(b.z + R.stageDepth / 2))[0];
+  return [
+    { ...step1, say: list.length ? 'This is your room. Glowing seats likely have a problem.' : sat.some(o => o.word) ? 'This is your room. Only a few single seats glow.' : 'This is your room. Nothing glows, so no trouble spots.' },
+    { say: 'You mix here. ' + deskNote(true).replace('Your desk hears about what most seats hear', 'You hear what most seats hear').replace('Your desk is', 'It’s'), go: () => { show('rough'); mark(null); go('Desk'); } },
+    ...list.map(p => ({ mood: 'worried', say: `${cap(p.word)} here. Press Here, then Desk, to compare.`, go: () => { show('rough'); visit(p.x, p.z); pick(p.x, p.z); } })),
+    ...(w ? [{ say: 'These seats face the stage from under the overhang.', go: () => { show('rough'); mark(null); sit(spotAt(w.x, w.z)); } }] : []),
+    { say: 'One clap. Watch each speaker send it at its own time.', go: () => { mark(null); go('Room'); show('time'); } },
+    { say: 'One kick drum. Orange gets more bass than you, blue less.', go: () => { mark(null); S.low = 63; S.held = false; go('Above'); show('lows'); } },
+    { mood: 'worried', say: '', go: () => { mark(null); S.mic = 'handheld'; S.talker = [0, -2.5]; show('ring'); const h = p => measure(...p).h.margin, end = [5.7, 4], a = h([0, -2.5]), b = h(end); $('ttext').textContent = a - b >= 1 ? `Walking out with a mic brings a squeal ${(a - b).toFixed(0)} dB closer.` : b > 6 ? 'Walking out with this mic stays safe.' : 'This mic is close to squealing out here too.'; walk = { from: [0, -2.5], to: end, t: 0 }; stand(null); where = ''; lit(); fly({ target: [2, 1, 1], dist: narrow() ? 26 : 19, yaw: .55, pitch: .45 }); } },
+    { mood: 'celebrating', say: 'Your turn. Tap any seat to hear it.', go: () => { mark(null); show('rough'); go('Room'); } },
+  ];
+}
+function step(i) {
+  playing = false; walk = null; tour = i; const s = steps[i]; $('tour').hidden = false; $('ttext').textContent = s.say; $('tcount').textContent = `${i + 1} of ${steps.length}`; $('tback').hidden = !i; $('tnext').textContent = i === steps.length - 1 ? 'Done' : 'Next'; drawMixy(s.mood || 'idle', 'guide'); s.go(); touch();
+}
+function endTour() { tour = null; playing = false; walk = null; document.body.classList.remove('touring'); $('tour').hidden = true; Object.assign(S, before); room.setWaves(null); mark(null); refresh(); go('Room'); $('tourgo').focus({ preventScroll: true }); }
+$('tourgo').onclick = () => { if (tour !== null) return; before = structuredClone(S); if (opened) drawer(false); document.body.classList.add('touring'); S.view = 'rough'; tour = 0; refresh(); steps = plan(); step(0); $('tnext').focus({ preventScroll: true }); };
+$('tnext').onclick = () => tour === steps.length - 1 ? endTour() : step(tour + 1); $('tback').onclick = () => step(tour - 1); $('tclose').onclick = endTour;
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (opened) drawer(false); else if (tour !== null) endTour(); else if (seated) leave(); else if (picked) mark(null); } });
+
+// ---------- pointer: drag turns, right-drag or shift-drag slides, wheel and pinch zoom to the pointer, click inspects ----------
+const down = new Map(); let mode = null, moved = 0, pinch = 0, hot = null, flick = [0, 0, 0];
+const free = () => { goal = null; speed = {}; where = ''; lit(); };
+const slide = (dx, dy) => { if (seated) return; const k = 2 * cam.dist * Math.tan(cam.fov * RAD / 2) / cv.clientHeight, c = Math.cos(cam.yaw), s = Math.sin(cam.yaw); cam.target = [clamp(cam.target[0] - c * dx * k - s * dy * k, -R.width, R.width), cam.target[1], clamp(cam.target[2] + s * dx * k - c * dy * k, -20, R.depth + 15)]; };
+/// Sitting down, the head turns: the picture follows the finger. Outside, the room turns.
+const turn = (dx, dy) => { if (seated) { const k = cam.fov * RAD / cv.clientHeight, g = goal || cam; for (const c of new Set([cam, g])) { c.yaw += dx * k; c.pitch = clamp(c.pitch - dy * k, -1.2, 1.2); } } else { cam.yaw -= dx * .006; cam.pitch = clamp(cam.pitch + dy * .006, -.3, 1.55); } moving(); };
+function zoom(by, mx, my) { if (seated) { cam.fov = clamp(cam.fov * by, 22, 75); if (goal) goal.fov = cam.fov; moving(); return; } free(); const at = ground(mx, my), d = clamp(cam.dist * by, 2, 110), k = 1 - d / cam.dist; if (at) { cam.target = [mix(cam.target[0], at[0], k), cam.target[1], mix(cam.target[2], at[1], k)]; } cam.dist = d; moving(); }
+const at = e => [e.clientX, e.clientY], carry = p => { const g = ground(...p); if (g) { S.talker = g; walk = null; summarise(); moving(); } };
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const p = at(e); down.set(e.pointerId, p); if (!seated) free(); hot = null; flick = [0, 0, 0]; if (down.size === 2) { mode = 'pinch'; const [a, b] = [...down.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); return; } moved = 0; mode = e.button === 2 || e.shiftKey ? 'slide' : 'turn';
+  if (S.view === 'ring' && mode === 'turn') { const [x, z] = S.talker, t = room.project([x, floorY(x, z) + 1, z]); if (t && Math.hypot(t[0] - p[0], t[1] - p[1]) < Math.max(22, 1100 / t[2])) mode = 'talker'; } cv.classList.add('drag'); });
+cv.addEventListener('pointermove', e => { const p = at(e), o = down.get(e.pointerId); if (!o) { hover(p); return; } const dx = p[0] - o[0], dy = p[1] - o[1]; down.set(e.pointerId, p); moved += Math.abs(dx) + Math.abs(dy);
+  if (mode === 'pinch' && down.size === 2) { const [a, b] = [...down.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom(pinch / Math.max(20, d), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; slide(dx / 2, dy / 2); }
+  else if (mode === 'talker') carry(p); else if (mode === 'slide') slide(dx, dy); else if (mode === 'turn' && moved > 4) { turn(dx, dy); const gap = Math.max(4, e.timeStamp - (flick[2] || e.timeStamp - 16)) / 1000; flick = [mix(flick[0], dx / gap, .5), mix(flick[1], dy / gap, .5), e.timeStamp]; } moving(); });
+const release = e => { if (!down.delete(e.pointerId)) return;
+  if (e.type === 'pointerup' && mode === 'turn' && moved < 5) { const p = at(e), s = !seated && speakerUnder(p, 1); if (s && !seatUnder(...p)) closeUp(s); else { const g = spotUnder(p); if (g) pick(...g); } }
+  else if (e.type === 'pointerup' && mode === 'turn' && !calm.matches && !goal && e.timeStamp - flick[2] < 60 && Math.hypot(flick[0], flick[1]) > 120) { const k = seated ? cam.fov * RAD / cv.clientHeight : -.006, vy = flick[0] * k, vp = -flick[1] * k; pace = 6; goal = { ...cam, yaw: cam.yaw + vy / 6, pitch: clamp(cam.pitch + vp / 6, seated ? -1.2 : -.3, seated ? 1.2 : 1.55) }; speed = { yaw: vy, pitch: vp }; }          // keeps turning at the speed the hand let go
+  if (down.size) mode = 'turn'; else { mode = null; cv.classList.remove('drag'); } moved = 9; };
+cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release); cv.addEventListener('pointerleave', () => { if (hot) { hot = null; touch(); } });
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -80, 80) * (e.ctrlKey ? .012 : .0035)), ...at(e)); }, { passive: false });
+cv.addEventListener('keydown', e => { const k = { ArrowLeft: [.12, 0], ArrowRight: [-.12, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[e.key]; if (k) { if (!seated) free(); const s = seated ? -1 : 1; for (const c of new Set([cam, goal || cam])) { c.yaw += k[0]; c.pitch = clamp(c.pitch + s * k[1], seated ? -1.2 : -.3, seated ? 1.2 : 1.55); } } else if ('+='.includes(e.key)) zoom(.87, cv.clientWidth / 2, cv.clientHeight / 2); else if (e.key === '-') zoom(1.15, cv.clientWidth / 2, cv.clientHeight / 2); else return; e.preventDefault(); moving(); });
+function hover(p) { const s = speakerUnder(p, 5); if (s?.unit !== hot?.unit) { hot = s; touch(); } cv.classList.toggle('hit', !!s || !!seatUnder(...p)); }
+{ let grab = null; const t = $('talk');          // the ring is a handle for the person under it
+  t.addEventListener('pointerdown', e => { t.setPointerCapture(e.pointerId); const [x, z] = S.talker, f = room.project([x, floorY(x, z), z]); free(); grab = f && [f[0] - e.clientX, f[1] - e.clientY]; });
+  t.addEventListener('pointermove', e => { if (grab) carry([e.clientX + grab[0], e.clientY + grab[1]]); });
+  for (const n of ['pointerup', 'pointercancel']) t.addEventListener(n, () => { grab = null; save(); });
+  t.addEventListener('keydown', e => { const k = { ArrowLeft: [-.5, 0], ArrowRight: [.5, 0], ArrowUp: [0, -.5], ArrowDown: [0, .5] }[e.key]; if (!k) return; e.preventDefault(); walk = null; S.talker = [clamp(S.talker[0] + k[0], -R.width / 2 + .5, R.width / 2 - .5), clamp(S.talker[1] + k[1], -R.stageDepth + .5, R.depth - .5)]; summarise(); save(); moving(); }); }
+
+// ---------- Mixy: the app's own artwork (docs/mixy-concepts-r4-gen.py v6) ----------
+function drawMixy(mood, into = 'mic') {
+  const I = '#17171c', flat = (d, f) => d.replace('{a}', `fill="${f}" stroke="${I}" stroke-width="3.6" stroke-linejoin="round"`);
+  const drop = (x, y, s = 1) => `<path d="M${x},${y - 13 * s} C${x + 9 * s},${y - 2 * s} ${x + 8 * s},${y + 10 * s} ${x},${y + 10 * s} C${x - 8 * s},${y + 10 * s} ${x - 9 * s},${y - 2 * s} ${x},${y - 13 * s} Z" fill="${I}"/>`, brow = (a, b, c, d, w = -5) => `<path d="M${a},${b} Q${(a + c) / 2},${(b + d) / 2 + w - 3.2} ${c},${d} Q${(a + c) / 2},${(b + d) / 2 + w + 3.2} ${a},${b} Z" fill="${I}"/>`;
+  const body = flat('<path d="M87,174 L95,284 L145,284 L153,174 Z" {a}/>', '#f1e4c4') + flat('<rect x="81" y="154" width="78" height="22" rx="7" {a}/>', '#e2492f') + flat('<circle cx="120" cy="104" r="60" {a}/>', '#f1e4c4') + `<path d="M73,100 Q74,80 86,66" fill="none" stroke="${I}" stroke-width="3.4" stroke-linecap="round"/>`;
+  const face = mood === 'worried' ? drop(105, 105, 1.1) + drop(139, 105, 1.1) + brow(94, 90, 112, 79, -1) + brow(128, 79, 146, 90, -1) + `<path d="M110,130 q5,-4 10,0 q5,4 10,0" fill="none" stroke="${I}" stroke-width="3" stroke-linecap="round"/>` : drop(103, 104) + drop(137, 104) + brow(94, 85, 112, 84) + brow(128, 84, 146, 85) + `<path d="M108,124 Q120,141 132,124 Q120,132 108,124 Z" fill="${I}"/>`;
+  $(into).innerHTML = `<g transform="rotate(${mood === 'worried' ? -6 : 0} 120 240)">${body}${face}</g>`;
+}
+
+face($('tourgo'), 'tour', 'Show me around'); face($('gear'), 'gear'); face($('shut'), 'close'); face($('dclose'), 'close'); face($('more'), 'chevron', 'Why'); $('ends').innerHTML = icon('lows') + '<span>your desk</span>' + icon('highs');
+try { refresh(); } catch (e) { console.error(e); fresh(); refresh(); /* settings saved by an older version */ }
+go('Room'); drawing = requestAnimationFrame(frame);
+/// For the app around this page: nothing plays, draws or waits while its tab is hidden. Coming back shows the same place, silent.
+window.roomPause = () => {
+  if (asleep) return; asleep = true; cancelAnimationFrame(drawing); clearTimeout(ideaTimer); stale = queued || !!settle; clearTimeout(settle); settle = 0;
+  if (ears.on) { hush(); mark(picked); } if (ears.w) { ears.scope.disconnect(); ears.w.ac.close(); ears.w = null; }          // closing also drops the reverb tail
+  document.documentElement.classList.add('asleep');
+};
+window.roomResume = () => { if (!asleep) return; asleep = false; document.documentElement.classList.remove('asleep'); last = 0; if (stale) compute(); else suggest(); touch(); drawing = requestAnimationFrame(frame); };
+</script></body></html>
