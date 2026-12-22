@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixy: eyes for what you can’t see at front of house</title>
+<meta name="description" content="Mixy is a Mac app for front-of-house engineers. It hears the room and every channel, then points at the problem.">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Mixy">
+<meta property="og:description" content="A Mac app for front of house. It hears the room and every channel, then points at the problem.">
+<meta property="og:url" content="https://malloyjoshua.github.io/mixy-site/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://malloyjoshua.github.io/mixy-site/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mixy’s live view with an RTA, sixteen channel meters and Mixy flagging feedback on Pastor lav.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/mixy-icon.png">
+<link rel="apple-touch-icon" href="assets/mixy-icon.png">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav container">
+  <a class="brand" href="./" aria-label="Mixy home">
+    <img src="assets/mixy-icon.png" width="36" height="36" alt="">
+    <span>Mixy</span>
+  </a>
+  <nav aria-label="Sections">
+    <ul>
+      <li><a href="#alerts">Alerts</a></li>
+      <li><a href="#desks">Works with</a></li>
+      <li><a class="nav-install" href="#install">Install</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <h1 id="hero-title">Eyes for what you can’t see.</h1>
+      <p class="lead">Mixy hears the room and every channel, then points at the problem.</p>
+      <div class="cmd" data-cmd>
+        <div class="cmd-row">
+          <code id="cmd-hero" class="cmd-text" aria-label="Install command for Terminal"><span class="nb">curl -fsSL https://malloyjoshua.github.io</span><wbr><span class="nb">/mixy-site/install.sh | sh</span></code>
+          <button class="cmd-copy" type="button" aria-label="Copy the install command">Copy</button>
+        </div>
+      </div>
+      <p class="hero-req">For Macs with Apple silicon on macOS 14 or newer. <a href="#install">How to install</a></p>
+    </div>
+    <figure class="hero-shot">
+      <img src="assets/hero.webp" width="1280" height="860" alt="Mixy’s live view during a show: reference mic readings, an RTA with feedback marked at 2.5 kHz, sixteen channel meters, and Mixy’s channel strip for Pastor lav, Channel 12." fetchpriority="high">
+      <img class="hero-callout" src="assets/alert-feedback.webp" width="824" height="306" alt="Mixy the microphone pops up: Feedback building around 2.5 kHz, I think it’s Pastor lav (Ch 12). 85% sure. Buttons: Show me, Why?, Snooze.">
+    </figure>
+  </section>
+
+  <section id="alerts" class="band container" aria-labelledby="alerts-title">
+    <div class="split">
+      <div class="copy">
+        <h2 id="alerts-title">He tells you what’s wrong, and where.</h2>
+        <p>Mixy is a cartoon SM58. He pops up with one line: the problem, the channel he suspects, and how sure he is.</p>
+        <p>No gear handy? Press Play the demo in the app.</p>
+      </div>
+      <div class="picker">
+        <div class="tabs" role="tablist" aria-label="Problems Mixy catches">
+          <button role="tab" id="tab-alert-feedback" aria-controls="alert-panel" aria-selected="true" data-src="assets/alert-feedback.webp" data-alt="Feedback building around 2.5 kHz, I think it’s Pastor lav (Ch 12). 85% sure.">Feedback</button>
+          <button role="tab" id="tab-alert-harsh" aria-controls="alert-panel" aria-selected="false" data-src="assets/alert-harsh.webp" data-alt="It’s getting harsh around 3.2 kHz, mostly from Elec Gtr (Ch 5). 68% sure.">Harshness</button>
+          <button role="tab" id="tab-alert-mud" aria-controls="alert-panel" aria-selected="false" data-src="assets/alert-mud.webp" data-alt="The mix is getting muddy around 320 Hz, mostly from Ac Gtr (Ch 6). 69% sure.">Mud</button>
+          <button role="tab" id="tab-alert-clipping" aria-controls="alert-panel" aria-selected="false" data-src="assets/alert-clipping.webp" data-alt="Kick (Ch 1) is clipping at the input. 95% sure.">Input clipping</button>
+          <button role="tab" id="tab-alert-dropout" aria-controls="alert-panel" aria-selected="false" data-src="assets/alert-dropout.webp" data-alt="Host HH (Ch 13) just went silent, dead mic or RF drop. 90% sure.">Dropout</button>
+          <button role="tab" id="tab-alert-muted-talker" aria-controls="alert-panel" aria-selected="false" data-src="assets/alert-muted-talker.webp" data-alt="Someone’s talking on Pastor lav (Ch 12), but it’s muted. 75% sure.">Muted talker</button>
+          <button role="tab" id="tab-alert-over-limit" aria-controls="alert-panel" aria-selected="false" data-src="assets/alert-over-limit.webp" data-alt="You’re 6.7 dB over your level limit. 95% sure.">Over the limit</button>
+          <button role="tab" id="tab-alert-room-not-mix" aria-controls="alert-panel" aria-selected="false" data-src="assets/alert-room-not-mix.webp" data-alt="The room is adding around 130 Hz that isn’t in your mix. 74% sure.">Room</button>
+          <button role="tab" id="tab-alert-polarity" aria-controls="alert-panel" aria-selected="false" data-src="assets/alert-polarity.webp" data-alt="Keys L (Ch 7) and Keys R (Ch 8) are out of polarity with each other. 100% sure.">Polarity</button>
+        </div>
+        <figure id="alert-panel" class="alert-frame" role="tabpanel" aria-labelledby="tab-alert-feedback">
+          <img id="alert-img" src="assets/alert-feedback.webp" width="824" height="306" alt="">
+          <figcaption id="alert-caption" class="visually-hidden" aria-live="polite">Mixy says: Feedback building around 2.5 kHz, I think it’s Pastor lav (Ch 12). 85% sure.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band container" aria-labelledby="strip-title">
+    <div class="split split-flip">
+      <figure class="shot shot-narrow">
+        <img src="assets/strip.webp" width="384" height="400" loading="lazy" alt="Mixy’s strip for Pastor lav (Ch 12): feedback at 2.5 kHz, a level meter, a fader at plus 8 dB, a mute button, and a spectrum with the problem frequency marked.">
+      </figure>
+      <div class="copy">
+        <h2 id="strip-title">Show me opens the channel.</h2>
+        <p>Mixy’s own strip: fader, mute, level and a live spectrum with the problem marked. He only touches your desk when you press something there.</p>
+        <p>Click a band on the RTA and Mixy ranks the channels in it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band container" aria-labelledby="modes-title">
+    <div class="split">
+      <div class="copy">
+        <h2 id="modes-title">You decide how much he talks.</h2>
+        <dl class="modes">
+          <div><dt>Show</dt><dd>Critical problems only, as a small badge. No character.</dd></div>
+          <div><dt>Normal</dt><dd>One line when something needs you.</dd></div>
+          <div><dt>Coach</dt><dd>Why it’s happening and what to try.</dd></div>
+          <div><dt>Off</dt><dd>Meters only. Mixy goes to sleep.</dd></div>
+        </dl>
+      </div>
+      <figure class="shot shot-alert">
+        <img src="assets/coach.webp" width="824" height="472" loading="lazy" alt="Coach mode: Mixy explains that a narrow peak at 2.5 kHz keeps getting louder on its own, which is a mic hearing a speaker or wedge, and suggests pulling Pastor lav down a few dB or notching 2.5 kHz.">
+      </figure>
+    </div>
+    <figure class="moods">
+      <img src="assets/moods.webp" width="1000" height="220" loading="lazy" alt="Mixy’s six moods: idle, worried, coach, celebrating, asleep and watching.">
+    </figure>
+  </section>
+
+  <section class="band container" aria-labelledby="listens-title">
+    <div class="stack">
+      <div class="copy copy-wide">
+        <h2 id="listens-title">He listens to talkback too.</h2>
+        <p>Pick channels to transcribe, like talkback or wedge mics. When the drummer asks for more vocals, Mixy says whose wedge. The audio never leaves the Mac.</p>
+      </div>
+      <figure class="shot">
+        <img src="assets/listens.webp" width="1640" height="900" loading="lazy" alt="Mixy listens: a transcript feed from Pastor lav, BGV 1 and Drums vox, and an alert that Drums vox (Ch 13) asked for more Lead Vox in their wedge.">
+      </figure>
+    </div>
+  </section>
+
+  <section class="band container" aria-labelledby="more-title">
+    <h2 id="more-title" class="more-head">From soundcheck to the show report.</h2>
+    <div class="more">
+      <article>
+        <h3>Soundcheck</h3>
+        <p>Line check flags dead, humming or mispatched inputs. Ring-out lists each ringing frequency with a notch.</p>
+      </article>
+      <article>
+        <h3>PA tuner</h3>
+        <p>Measures the PA at the mic and gives you delays, sub alignment and EQ cuts to type into your processor.</p>
+        <figure class="shot shot-tuner"><img src="assets/tuner.webp" width="1086" height="344" loading="lazy" alt="PA tuner, fills and delay speakers: Delay Front fill by 8.12 ms. Mains arrive at 12.20 ms, Front fill at 4.08 ms."></figure>
+      </article>
+      <article>
+        <h3>History</h3>
+        <p>Every show logs itself: levels, alerts, what people said, your notes.</p>
+        <figure class="shot"><img src="assets/history.webp" width="1048" height="580" loading="lazy" alt="A logged show, Advent 3 at Grace Church: level over the show, LAeq 82.7 dBA, a mix score of 53, and the service plan with times."></figure>
+      </article>
+      <article>
+        <h3>Planning Center</h3>
+        <p>Pulls today’s plan and suggests channel labels. Nothing changes until you accept.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="desks" class="band container" aria-labelledby="desks-title">
+    <div class="copy copy-wide">
+      <h2 id="desks-title">Works with your desk, or without one.</h2>
+      <p>Audio comes from any Core Audio device, Dante Virtual Soundcard to a USB mic. miniDSP UMIK-1 calibration files load straight in.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">What Mixy reads and controls on each console</caption>
+        <thead><tr><th scope="col">Console</th><th scope="col">Names</th><th scope="col">Mutes and faders</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">A&amp;H dLive</th><td>Yes</td><td>Read, write</td></tr>
+          <tr><th scope="row">A&amp;H Avantis</th><td>Yes</td><td>Write; read once touched</td></tr>
+          <tr><th scope="row">A&amp;H SQ</th><td>No</td><td>Read, write</td></tr>
+          <tr><th scope="row">Behringer X32, Midas M32</th><td>Yes</td><td>Read, write</td></tr>
+          <tr><th scope="row">Behringer WING</th><td>Yes</td><td>Read, write</td></tr>
+          <tr><th scope="row">Yamaha CL, QL, TF</th><td>Yes</td><td>Read, write</td></tr>
+          <tr><th scope="row">DiGiCo, Avid S6L</th><td>No</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">With no desk, Mixy works from audio alone. The console drivers haven’t been checked on a real desk yet.</p>
+  </section>
+
+  <section id="install" class="install container" aria-labelledby="install-title">
+    <div class="install-grid">
+      <div>
+        <h2 id="install-title">Install Mixy.</h2>
+        <ol class="steps">
+          <li>Open Terminal (Applications &gt; Utilities).</li>
+          <li>Paste the line below. Press Return.</li>
+          <li>Mixy lands in Applications and opens, then updates itself (Mixy menu &gt; Check for Updates).</li>
+        </ol>
+      </div>
+      <div class="install-side">
+        <h3>You need</h3>
+        <p>Apple silicon (M1 or newer), macOS 14 Sonoma or newer.</p>
+        <h3>Why Terminal, not a download button</h3>
+        <p>Mixy is a beta and isn’t signed by Apple. The installer checks the download first.</p>
+      </div>
+      <div class="cmd cmd-big install-cmd" data-cmd>
+        <div class="cmd-row">
+          <code id="cmd-install" class="cmd-text" aria-label="Install command for Terminal"><span class="nb">curl -fsSL https://malloyjoshua.github.io</span><wbr><span class="nb">/mixy-site/install.sh | sh</span></code>
+          <button class="cmd-copy" type="button" aria-label="Copy the install command">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot container">
+  <img src="assets/mixy-icon.png" width="28" height="28" alt="">
+  <p>Mixy is in beta. Made by Josh Malloy.</p>
+</footer>
+
+<script src="js/site.js" defer></script>
+</body>
+</html>
