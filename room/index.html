@@ -75,6 +75,7 @@ html.in-app #card{top:66px;bottom:auto;max-height:calc(100dvh - 70px - var(--my)
 html.in-app #drawer{bottom:var(--my);border-bottom:1px solid var(--line);border-radius:0 0 0 20px}
 html.in-app #bar{left:min(50%,calc(100% - var(--mx) - 204px))}
 html.in-app .carded #tour{left:calc((100% - 304px)/2)}
+@media(max-height:660px){html.in-app #curve{height:24px}}
 @media(max-width:1300px){html.in-app #views button{width:72px}html.in-app #dock input{width:110px}}
 #home{position:absolute;top:14px;left:14px;z-index:6;height:32px;padding:0 12px 0 8px;border-radius:22px;background:var(--chip);border:1px solid var(--line);color:var(--text);font-size:12px;font-weight:600;text-decoration:none;display:flex;gap:6px;align-items:center}#home img{width:20px;height:20px}#home:hover{background:#343842}#guess{left:98px}@media(max-width:560px){#guess{left:14px;top:54px}}
 </style></head><body>
@@ -588,7 +589,7 @@ go('Room'); drawing = requestAnimationFrame(frame);
 window.roomPause = () => {
   if (asleep) return; asleep = true; cancelAnimationFrame(drawing); clearTimeout(ideaTimer); stale = queued || !!settle; clearTimeout(settle); settle = 0;
   if (ears.on) { hush(); mark(picked); } if (ears.w) { ears.scope.disconnect(); ears.w.ac.close(); ears.w = null; }          // closing also drops the reverb tail
-  document.documentElement.classList.add('asleep');
+  room.rest(); document.documentElement.classList.add('asleep');
 };
 window.roomResume = () => { if (!asleep) return; asleep = false; document.documentElement.classList.remove('asleep'); last = 0; if (stale) compute(); else suggest(); touch(); drawing = requestAnimationFrame(frame); };
 </script></body></html>
